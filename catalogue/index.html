@@ -1,0 +1,77 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mon Catalogue</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1f3a5f">
+<style>
+:root{--f:#f5f6f8;--t:#111827;--a:#1f3a5f;--c:#fff;--l:#dde1e7}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--f);color:var(--t)}
+header{position:sticky;top:0;z-index:2;background:var(--c);border-bottom:1px solid var(--l);padding:calc(12px + env(safe-area-inset-top)) 14px 0}
+.r{display:flex;gap:8px;align-items:center}h1{font-size:20px;font-weight:600;margin:0;flex:1}
+button,input,select,.pick{font:inherit;font-size:15px;border-radius:6px;border:1px solid var(--l);padding:9px 12px;background:var(--c);color:var(--t)}
+button.go{background:var(--a);color:#fff;border-color:var(--a)}
+#q{width:100%;margin-top:10px;background:var(--f)}nav{display:flex;gap:18px;overflow-x:auto;margin-top:6px}
+nav button{white-space:nowrap;border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 0;color:#6b7280}nav .on{color:var(--a);border-bottom-color:var(--a);font-weight:600}
+#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;padding:12px}
+article{background:var(--c);border:1px solid var(--l);border-radius:8px;overflow:hidden}
+article img,.v{width:100%;aspect-ratio:1;object-fit:cover;display:grid;place-items:center;background:#e9ebef;color:#6b7280;font-size:13px}
+article div{padding:10px}article strong{display:block;font-weight:500;font-size:14px}b{display:block;color:var(--a);margin:4px 0}small{color:#6b7280}
+#boss{padding:0 12px 16px;display:none;flex-wrap:wrap;gap:8px}body.boss #boss{display:flex}
+dialog{border:1px solid var(--l);border-radius:10px;width:min(92vw,380px);color:var(--t)}form{display:grid;gap:10px}.pick{text-align:center}
+#pv{max-width:100%;max-height:220px;justify-self:center}
+</style></head><body>
+<header><div class="r"><h1>Mon Catalogue</h1><button id="lock">Paramètres</button></div>
+<input id="q" placeholder="Chercher un produit" aria-label="Chercher un produit"><nav id="n"></nav></header>
+<main id="g"></main>
+<div id="boss"><button class="go" id="add">Ajouter un produit</button><button id="cat">Ajouter une catégorie</button><button id="delcat">Supprimer la catégorie</button><button id="exp">Exporter le catalogue</button></div>
+<div style="padding:0 12px 24px"><button id="imp">Mettre à jour le catalogue</button><input type="file" id="file" accept=".json" hidden></div>
+<dialog id="d"><form method="dialog" id="fm">
+<input id="nom" placeholder="Nom du produit" required><input id="prix" type="number" step="0.01" min="0" placeholder="Prix en DH" required>
+<input id="info" placeholder="Détail (ex. carton de 24)"><select id="sc"></select>
+<label class="pick">Prendre une photo<input id="cam" type="file" accept="image/*" capture="environment" hidden></label>
+<label class="pick">Choisir dans la galerie<input id="ph" type="file" accept="image/*" hidden></label>
+<label><input id="hd" type="checkbox" checked> Améliorer la photo</label><img id="pv" alt="Aperçu de la photo" hidden><button class="go">Enregistrer</button><button type="button" onclick="d.close()">Annuler</button></form></dialog>
+<script>
+const $=i=>document.getElementById(i),d=$('d');
+let data={cats:['Gâteaux','Chocolats','Bonbons','Biscuits'],items:[]},sel='Tout',boss=false,edit=null;
+const idb=(m,v)=>new Promise((ok,no)=>{const o=indexedDB.open('catalogue',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');o.onerror=no;o.onsuccess=()=>{const tx=o.result.transaction('k',m),s=tx.objectStore('k'),r=v?s.put(v,'data'):s.get('data');tx.oncomplete=()=>ok(r.result);tx.onerror=tx.onabort=no}});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function save(){idb('readwrite',data).catch(()=>alert('Enregistrement impossible sur ce téléphone.'));draw()}
+function draw(){
+ $('n').innerHTML=['Tout',...data.cats].map(c=>`<button class="${c==sel?'on':''}">${esc(c)}</button>`).join('');
+ const q=$('q').value.toLowerCase();
+ const list=data.items.filter(p=>(sel=='Tout'||p.cat==sel)&&p.nom.toLowerCase().includes(q));
+ $('g').innerHTML=list.map(p=>`<article>${/^data:image\//.test(p.img)?`<img src="${esc(p.img)}" alt="">`:'<span class="v">Sans photo</span>'}<div><strong>${esc(p.nom)}</strong><b>${esc(p.prix)} DH</b><small>${esc(p.info)}</small>${boss?`<p><button data-e="${esc(p.id)}">Modifier</button> <button data-x="${esc(p.id)}">Retirer</button></p>`:''}</div></article>`).join('')||'<p>Aucun produit ici. Le patron peut en ajouter avec le bouton « Paramètres ».</p>';
+ document.body.classList.toggle('boss',boss);$('lock').textContent=boss?'Fermer':'Paramètres';$('imp').hidden=false}
+$('n').onclick=e=>{if(e.target.tagName=='BUTTON'){sel=e.target.textContent;draw()}};
+$('q').oninput=draw;
+function code(){return new Promise(r=>{const m=document.createElement('dialog');m.innerHTML='<form method="dialog"><label for="k">Code d’accès</label><input id="k" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="go" value="ok">OK</button><button value="no">Annuler</button></form>';document.body.append(m);m.onclose=()=>{r(m.returnValue=='ok'?m.querySelector('input').value:null);m.remove()};m.showModal()})}
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+$('lock').onclick=async()=>{if(boss)boss=false;else{const c=await code();if(c!==null){if(await sha(c.trim().replace(/’/g,"'"))=='49200d57812c4798d0513e15ba067f3d041eef8262c446181079a02a699a3f0d')boss=true;else alert('Code incorrect')}}draw()};
+function open_(p){edit=p;$('fm').reset();src=null;job=null;pic=p?p.img:'';show();$('sc').innerHTML=data.cats.map(c=>`<option>${esc(c)}</option>`).join('');
+ if(p){$('nom').value=p.nom;$('prix').value=p.prix;$('info').value=p.info;$('sc').value=p.cat}else if(sel!='Tout')$('sc').value=sel;d.showModal()}
+$('add').onclick=()=>data.cats.length?open_(null):alert('Ajoutez d’abord une catégorie.');
+$('g').onclick=e=>{const{e:m,x}=e.target.dataset;if(m)open_(data.items.find(p=>p.id==m));
+ if(x&&confirm('Retirer ce produit ?')){data.items=data.items.filter(p=>p.id!=x);save()}};
+let pic='',src=null,job;
+async function photo(f){const b=await createImageBitmap(f),k=Math.min(1,800/Math.max(b.width,b.height)),c=document.createElement('canvas'),w=c.width=Math.round(b.width*k),h=c.height=Math.round(b.height*k),x=c.getContext('2d');
+ x.drawImage(b,0,0,w,h);if($('hd').checked){const im=x.getImageData(0,0,w,h),p=im.data,o=p.slice(),H=new Array(256).fill(0);
+ for(let i=0;i<p.length;i+=4)H[(p[i]*3+p[i+1]*6+p[i+2])/10|0]++;
+ const at=q=>{let s=0,i=0;while(i<255&&(s+=H[i])<w*h*q)i++;return i},lo=Math.min(at(.01),60),hi=Math.max(at(.99),190),g=255/(hi-lo);
+ for(let i=0;i<p.length;i+=4){const v=[0,1,2].map(j=>{const n=i+j,row=w*4;let s=o[n];if(o[n-row]!==undefined&&o[n+row]!==undefined)s+=(4*o[n]-o[n-4]-o[n+4]-o[n-row]-o[n+row])*.25;return(s-lo)*g});
+  const m=(v[0]+v[1]+v[2])/3;for(let j=0;j<3;j++)p[i+j]=m+(v[j]-m)*1.15}x.putImageData(im,0,0)}
+ return c.toDataURL('image/jpeg',.8)}
+function show(){$('pv').src=pic;$('pv').hidden=!pic}
+function make(){if(src)job=photo(src).then(u=>{pic=u;show()}).catch(()=>alert('Photo illisible.'))}
+for(const i of['cam','ph'])$(i).onchange=e=>{src=e.target.files[0]||src;make()};$('hd').onchange=make;
+$('fm').onsubmit=async e=>{e.preventDefault();const p=edit||{id:Date.now().toString(),img:''};
+ await job;if(pic)p.img=pic;
+ Object.assign(p,{nom:$('nom').value,prix:$('prix').value,info:$('info').value,cat:$('sc').value});
+ if(!edit)data.items.push(p);d.close();save()};
+$('cat').onclick=()=>{const c=(prompt('Nom de la nouvelle catégorie')||'').trim();if(c&&c!='Tout'&&!data.cats.includes(c)){data.cats.push(c);save()}};
+$('delcat').onclick=()=>{if(sel=='Tout')return alert('Choisissez d’abord une catégorie en haut.');
+ if(confirm('Supprimer « '+sel+' » et ses produits ?')){data.cats=data.cats.filter(c=>c!=sel);data.items=data.items.filter(p=>p.cat!=sel);sel='Tout';save()}};
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='catalogue.json';a.click()};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{try{const n=JSON.parse(await e.target.files[0].text());if(!Array.isArray(n.cats)||!n.items.every(p=>typeof p.nom=='string'))throw 0;
+ if(confirm('Remplacer le catalogue de ce téléphone ?')){data=n;sel='Tout';save()}}catch(x){alert('Ce fichier n’est pas un catalogue valide.')}e.target.value=''};
+idb('readonly').then(v=>{if(v)data=v;else try{data=JSON.parse(localStorage.cat);save()}catch(e){}draw()}).catch(draw);if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
