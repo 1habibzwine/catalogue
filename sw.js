@@ -1,4 +1,4 @@
-const CACHE_NAME = "catalogue-v3";
+const CACHE_NAME = "catalogue-v6";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (event) => {
@@ -21,7 +21,7 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET" || url.origin !== self.location.origin) {
     return;
   }
-  if (url.pathname.includes("/data/catalogue.json")) {
+  if (url.pathname.includes("/data/")) {
     event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
     return;
   }

@@ -78,9 +78,9 @@
     main { max-width: 1100px; margin: 18px auto; padding: 0 14px; }
     .grid {
       display: grid; gap: 14px;
-      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
     }
-    @media (min-width: 640px) { .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); } }
+    @media (min-width: 640px) { .grid { grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); } }
 
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
@@ -92,32 +92,50 @@
       display: flex; align-items: center; justify-content: center; padding: 10px;
       border-bottom: 1px solid #f1f5f9; position: relative;
     }
-    .card-img-wrap img { width: 100%; height: 100%; object-fit: contain; }
+    .card-img-wrap img { width: 100%; height: 100%; object-fit: contain; transition: opacity 0.15s; }
     .stock-badge {
       position: absolute; top: 8px; left: 8px; font-size: 11px; font-weight: 600;
       padding: 3px 8px; border-radius: 999px; background: #dcfce7; color: #166534;
     }
     .stock-badge.out { background: #fee2e2; color: #991b1b; }
+    .variant-badge {
+      position: absolute; bottom: 8px; right: 8px; font-size: 11px; font-weight: 700;
+      padding: 3px 8px; border-radius: 999px; background: rgba(15,23,42,0.85); color: #fff;
+    }
 
-    .card-body { padding: 12px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+    .card-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
     .card-meta { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
     .card-title { font-size: 15px; font-weight: 700; line-height: 1.25; }
     .card-format { font-size: 12px; color: var(--muted); }
+
+    /* Sélecteur de saveurs / formats sur la carte */
+    .variant-selector { display: flex; flex-direction: column; gap: 5px; margin-top: 2px; }
+    .variant-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .variant-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+    .variant-pill {
+      border: 1px solid #cbd5e1; background: #f8fafc; color: var(--text);
+      padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.12s;
+    }
+    .variant-pill:hover { border-color: var(--primary); }
+    .variant-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
     .card-price { font-size: 17px; font-weight: 800; color: var(--primary); margin-top: auto; padding-top: 6px; }
+    .card-price.muted { font-size: 14px; font-weight: 600; color: var(--muted); }
 
     .btn {
       border: none; border-radius: 10px; padding: 10px 12px; font-weight: 600;
       cursor: pointer; font-size: 14px; transition: opacity 0.15s;
     }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-add { background: var(--primary); color: #fff; width: 100%; margin-top: 8px; }
+    .btn-add { background: var(--primary); color: #fff; width: 100%; margin-top: 6px; }
     .btn-wa { background: var(--accent); color: #fff; }
     .btn-sec { background: #e2e8f0; color: var(--text); }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-blue { background: var(--blue); color: #fff; }
 
     .card-admin-actions {
-      gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border);
+      gap: 6px; margin-top: 6px; padding-top: 8px; border-top: 1px dashed var(--border);
     }
     .card-admin-actions button { flex: 1; padding: 6px; font-size: 12px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; }
 
@@ -136,7 +154,7 @@
     /* Modales */
     dialog {
       margin: auto; border: none; border-radius: 16px; padding: 0;
-      width: min(94vw, 520px); max-height: 90vh; overflow: hidden;
+      width: min(94vw, 540px); max-height: 90vh; overflow: hidden;
       box-shadow: 0 20px 50px rgba(0,0,0,0.28);
     }
     dialog.wide { width: min(96vw, 880px); }
@@ -161,6 +179,17 @@
     .cart-row img { width: 48px; height: 48px; object-fit: contain; background: #fff; border: 1px solid var(--border); border-radius: 8px; }
     .qty-ctrl { display: flex; align-items: center; gap: 6px; margin-left: auto; }
     .qty-ctrl button { width: 28px; height: 28px; border: 1px solid var(--border); background: #fff; border-radius: 6px; cursor: pointer; font-weight: 700; }
+
+    /* Éditeur de saveurs dans modale produit */
+    .variant-edit-box {
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+      background: #f8fafc; display: flex; flex-direction: column; gap: 8px;
+    }
+    .variant-edit-row {
+      display: grid; grid-template-columns: 44px 1fr auto auto; gap: 6px; align-items: center;
+      background: #fff; padding: 6px; border-radius: 8px; border: 1px solid var(--border);
+    }
+    .variant-edit-row img { width: 42px; height: 42px; object-fit: contain; border-radius: 6px; border: 1px solid #f1f5f9; background: #fff; }
 
     /* Brouillons IA en lot */
     .draft-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
@@ -198,7 +227,7 @@
         <h1 id="shop-title">Catalogue Dépôt</h1>
         <span class="small-note" id="product-count"></span>
       </div>
-      <input type="search" id="search-input" placeholder="Rechercher un produit, une marque..." />
+      <input type="search" id="search-input" placeholder="Rechercher un produit, une marque, une saveur..." />
       <div class="tabs" id="category-tabs"></div>
     </div>
   </header>
@@ -207,7 +236,7 @@
   <main>
     <div id="product-grid" class="grid"></div>
     <p id="empty-state" style="display:none; text-align:center; color:#64748b; padding:40px 0;">
-      Aucun produit dans le catalogue pour le moment.
+      Aucun produit trouvé.
     </p>
   </main>
 
@@ -251,7 +280,7 @@
     </div>
   </dialog>
 
-  <!-- MODALE CONNEXION PROPRIÉTAIRE (SANS FIREBASE, VIA TOKEN GITHUB) -->
+  <!-- MODALE CONNEXION PROPRIÉTAIRE -->
   <dialog id="login-modal">
     <div class="modal-head">
       <h3>Connexion Propriétaire</h3>
@@ -269,7 +298,7 @@
           </span>
           <input type="password" id="login-gh-token" placeholder="ghp_... ou github_pat_..." required />
         </label>
-        <p class="small-note">Clique sur « Créer en 1 clic », descends en bas, clique sur <strong>Generate token</strong> et colle-le ici (coche <code>repo</code> si le dépôt est privé).</p>
+        <p class="small-note">Clique sur « Créer en 1 clic », choisis <strong>No expiration</strong>, clique sur <strong>Generate token</strong> et colle-le ici.</p>
         <label>
           <span style="display:flex; justify-content:space-between; align-items:center;">
             Clé API Gemini (optionnel maintenant)
@@ -286,7 +315,7 @@
     </form>
   </dialog>
 
-  <!-- MODALE PARAMÈTRES PROPRIÉTAIRE (BOUTIQUE + CLÉ API GEMINI) -->
+  <!-- MODALE PARAMÈTRES PROPRIÉTAIRE -->
   <dialog id="settings-modal">
     <div class="modal-head">
       <h3>Paramètres & Clé API</h3>
@@ -333,7 +362,7 @@
     </form>
   </dialog>
 
-  <!-- MODALE AJOUT / ÉDITION DIRECTE PRODUIT -->
+  <!-- MODALE AJOUT / ÉDITION DIRECTE PRODUIT + SAVEURS -->
   <dialog id="product-modal">
     <div class="modal-head">
       <h3 id="product-modal-title">Produit</h3>
@@ -362,24 +391,36 @@
           <label>Catégorie
             <select id="prod-categorie">
               <option>Confiserie</option>
-              <option>Cadeaux</option>
-              <option>Boissons</option>
               <option>Épicerie</option>
+              <option>Hygiène &amp; Maison</option>
+              <option>Animalerie</option>
+              <option>Boissons</option>
+              <option>Cadeaux</option>
               <option>Autre</option>
             </select>
           </label>
         </div>
         <div class="row-2">
-          <label>Unité / Format (ex: Carton 24 pcs)
+          <label>Unité / Format (ex: Boîte 24 Pièces)
             <input id="prod-format" placeholder="Carton / Boîte / Pièce" />
           </label>
-          <label>Prix (DH)
-            <input type="number" step="0.01" id="prod-prix" required />
+          <label>Prix (DH — 0 = Sur demande)
+            <input type="number" step="0.01" min="0" id="prod-prix" value="0" required />
           </label>
         </div>
         <label>Stock disponible
-          <input type="number" id="prod-stock" value="10" min="0" />
+          <input type="number" id="prod-stock" value="20" min="0" />
         </label>
+
+        <!-- Gestion des saveurs / variantes -->
+        <div class="variant-edit-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:13px;">Saveurs / Options (facultatif)</strong>
+            <button type="button" id="btn-add-variant-row" class="btn btn-sec" style="padding:4px 9px; font-size:12px;">+ Ajouter une saveur</button>
+          </div>
+          <div id="variant-edit-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+          <p class="small-note">Si un produit a plusieurs saveurs, seule la 1re s'affiche sur la grille avec des boutons de choix.</p>
+        </div>
       </div>
       <div class="modal-foot">
         <button type="button" class="btn btn-sec" onclick="this.closest('dialog').close()">Annuler</button>
@@ -446,9 +487,9 @@
 
     const detected = detectGitHubRepo();
     const STORAGE_OWNER_KEY = "catalogue_owner_session_v1";
-    const STORAGE_CART_KEY = "catalogue_cart_v1";
+    const STORAGE_CART_KEY = "catalogue_cart_v2";
     const API_GEMINI = "https://generativelanguage.googleapis.com/v1beta/models";
-    const CATEGORIES = ["Tout", "Confiserie", "Cadeaux", "Boissons", "Épicerie", "Autre"];
+    const CATEGORIES = ["Tout", "Confiserie", "Épicerie", "Hygiène & Maison", "Animalerie", "Boissons", "Cadeaux", "Autre"];
 
     let ownerSession = JSON.parse(localStorage.getItem(STORAGE_OWNER_KEY) || "null");
     let catalogue = {
@@ -460,6 +501,7 @@
 
     let activeCategory = "Tout";
     let searchTerm = "";
+    let selectedVariantIdx = {}; // productId -> index de la saveur affichée
     let cart = JSON.parse(localStorage.getItem(STORAGE_CART_KEY) || "[]");
     let appliedPromo = null;
     let batchDrafts = [];
@@ -467,6 +509,7 @@
     let modalImageBase64WebP = null;
     let modalExistingImagePath = "";
     let modalRawFile = null;
+    let modalVariants = [];
 
     const $ = (id) => document.getElementById(id);
     const esc = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
@@ -489,7 +532,7 @@
       return btoa(bin);
     }
 
-    // ================= 2. API GITHUB (ZÉRO FIREBASE, COMMIT ATOMIQUE) =================
+    // ================= 2. API GITHUB (COMMIT ATOMIQUE) =================
     function ghHeaders() {
       return {
         Authorization: `Bearer ${ownerSession.githubToken}`,
@@ -511,22 +554,18 @@
       return { defaultBranch: data.default_branch || "main" };
     }
 
-    // Commit plusieurs fichiers (ex: 30 images + data/catalogue.json) en UN SEUL commit GitHub
     async function commitFilesToGitHub(filesArray, message) {
       const { githubOwner: owner, githubRepo: repo, branch } = ownerSession;
       const base = `https://api.github.com/repos/${owner}/${repo}`;
 
-      // 1. Récupérer le dernier commit de la branche
       const refRes = await fetch(`${base}/git/ref/heads/${branch}`, { headers: ghHeaders(), cache: "no-store" });
       if (!refRes.ok) throw new Error(`Branche introuvable (${refRes.status})`);
       const latestCommitSha = (await refRes.json()).object.sha;
 
-      // 2. Récupérer l'arbre (tree) de ce commit
       const commitRes = await fetch(`${base}/git/commits/${latestCommitSha}`, { headers: ghHeaders(), cache: "no-store" });
       if (!commitRes.ok) throw new Error(`Lecture commit échouée (${commitRes.status})`);
       const baseTreeSha = (await commitRes.json()).tree.sha;
 
-      // 3. Créer les blobs pour chaque fichier
       const treeEntries = [];
       for (const f of filesArray) {
         const blobRes = await fetch(`${base}/git/blobs`, {
@@ -539,7 +578,6 @@
         treeEntries.push({ path: f.path, mode: "100644", type: "blob", sha: blob.sha });
       }
 
-      // 4. Créer le nouvel arbre
       const treeRes = await fetch(`${base}/git/trees`, {
         method: "POST",
         headers: ghHeaders(),
@@ -548,7 +586,6 @@
       if (!treeRes.ok) throw new Error(`Création tree échouée (${treeRes.status})`);
       const newTreeSha = (await treeRes.json()).sha;
 
-      // 5. Créer le commit
       const newCommitRes = await fetch(`${base}/git/commits`, {
         method: "POST",
         headers: ghHeaders(),
@@ -557,7 +594,6 @@
       if (!newCommitRes.ok) throw new Error(`Création commit échouée (${newCommitRes.status})`);
       const newCommitSha = (await newCommitRes.json()).sha;
 
-      // 6. Mettre à jour la branche
       const patchRes = await fetch(`${base}/git/refs/heads/${branch}`, {
         method: "PATCH",
         headers: ghHeaders(),
@@ -580,7 +616,6 @@
       try {
         let data = null;
         if (ownerSession && ownerSession.githubToken) {
-          // Lecture directe instantanée depuis l'API GitHub pour le propriétaire
           const { githubOwner: o, githubRepo: r, branch } = ownerSession;
           const res = await fetch(`https://api.github.com/repos/${o}/${r}/contents/data/catalogue.json?ref=${branch}`, {
             headers: { Authorization: `Bearer ${ownerSession.githubToken}`, Accept: "application/vnd.github.raw+json" },
@@ -589,7 +624,6 @@
           if (res.ok) data = await res.json();
         }
         if (!data) {
-          // Lecture publique ultra-rapide pour les clients (aucune connexion)
           const res = await fetch(`./data/catalogue.json?t=${Date.now()}`, { cache: "no-store" });
           if (res.ok) data = await res.json();
         }
@@ -616,7 +650,7 @@
     }
 
     window.handleImgFallback = function(imgEl, originalPath) {
-      if (imgEl.dataset.fallbackDone) return;
+      if (imgEl.dataset.fallbackDone || !originalPath) return;
       imgEl.dataset.fallbackDone = "1";
       const o = ownerSession?.githubOwner || detected.owner;
       const r = ownerSession?.githubRepo || detected.repo;
@@ -724,7 +758,7 @@
       }
     };
 
-    // ================= 5. AFFICHAGE CATALOGUE =================
+    // ================= 5. AFFICHAGE CATALOGUE AVEC SÉLECTEUR DE SAVEURS =================
     function renderCategories() {
       $("category-tabs").innerHTML = CATEGORIES.map((c) =>
         `<button class="tab ${c === activeCategory ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`
@@ -736,10 +770,18 @@
 
     $("search-input").oninput = (e) => { searchTerm = e.target.value.trim().toLowerCase(); renderProducts(); };
 
+    function getActiveVariant(p) {
+      const variants = Array.isArray(p.variants) ? p.variants : [];
+      if (!variants.length) return null;
+      const idx = Math.min(selectedVariantIdx[p.id] || 0, variants.length - 1);
+      return { idx, variant: variants[idx] };
+    }
+
     function renderProducts() {
       const filtered = catalogue.products.filter((p) => {
         const matchCat = activeCategory === "Tout" || p.categorie === activeCategory;
-        const text = `${p.nom || ""} ${p.marque || ""} ${p.format || ""}`.toLowerCase();
+        const varNames = (p.variants || []).map((v) => v.name).join(" ");
+        const text = `${p.nom || ""} ${p.marque || ""} ${p.format || ""} ${varNames}`.toLowerCase();
         return matchCat && (!searchTerm || text.includes(searchTerm));
       });
 
@@ -747,20 +789,41 @@
       $("empty-state").style.display = filtered.length ? "none" : "block";
 
       $("product-grid").innerHTML = filtered.map((p) => {
-        const src = resolveImageSrc(p.image);
+        const activeVar = getActiveVariant(p);
+        const imgPath = activeVar?.variant?.image || p.image;
+        const src = resolveImageSrc(imgPath);
+        const priceVal = Number(activeVar?.variant?.prix ?? p.prix ?? 0);
+        const hasVariants = Array.isArray(p.variants) && p.variants.length > 0;
+
         return `
-        <article class="card">
+        <article class="card" data-card-id="${esc(p.id)}">
           <div class="card-img-wrap">
             <span class="stock-badge ${Number(p.stock) <= 0 ? "out" : ""}">
               ${Number(p.stock) <= 0 ? "Rupture" : "En stock"}
             </span>
-            <img src="${esc(src)}" alt="${esc(p.nom)}" loading="lazy" onerror="handleImgFallback(this, '${esc(p.image || "")}')" />
+            ${hasVariants ? `<span class="variant-badge">${esc(activeVar.variant.name)}</span>` : ""}
+            <img src="${esc(src)}" alt="${esc(p.nom)}" loading="lazy" onerror="handleImgFallback(this, '${esc(imgPath || "")}')" />
           </div>
           <div class="card-body">
             <div class="card-meta">${esc(p.marque || p.categorie || "Grossiste")}</div>
             <div class="card-title">${esc(p.nom)}</div>
             <div class="card-format">${esc(p.format || "")}</div>
-            <div class="card-price">${Number(p.prix || 0).toFixed(2)} DH</div>
+            ${hasVariants ? `
+              <div class="variant-selector">
+                <span class="variant-label">Choisir l'option (${p.variants.length}) :</span>
+                <div class="variant-pills">
+                  ${p.variants.map((v, i) => `
+                    <button type="button" class="variant-pill ${i === activeVar.idx ? "active" : ""}"
+                      data-pick-prod="${esc(p.id)}" data-pick-idx="${i}">
+                      ${esc(v.name)}
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+            ` : ""}
+            <div class="card-price ${priceVal <= 0 ? "muted" : ""}">
+              ${priceVal > 0 ? `${priceVal.toFixed(2)} DH` : "Prix sur demande"}
+            </div>
             <button class="btn btn-add" data-add="${esc(p.id)}" ${Number(p.stock) <= 0 ? "disabled" : ""}>
               Ajouter au panier
             </button>
@@ -772,12 +835,18 @@
         </article>`;
       }).join("");
 
+      $("product-grid").querySelectorAll("[data-pick-prod]").forEach((b) => {
+        b.onclick = () => {
+          selectedVariantIdx[b.dataset.pickProd] = Number(b.dataset.pickIdx);
+          renderProducts();
+        };
+      });
       $("product-grid").querySelectorAll("[data-add]").forEach((b) => (b.onclick = () => addToCart(b.dataset.add)));
       $("product-grid").querySelectorAll("[data-edit]").forEach((b) => (b.onclick = () => openProductModal(b.dataset.edit)));
       $("product-grid").querySelectorAll("[data-del]").forEach((b) => (b.onclick = () => deleteProduct(b.dataset.del)));
     }
 
-    // ================= 6. ÉDITION DIRECTE PRODUIT =================
+    // ================= 6. ÉDITION DIRECTE PRODUIT & SAVEURS =================
     $("btn-add-manual").onclick = () => openProductModal(null);
 
     function openProductModal(id) {
@@ -789,16 +858,56 @@
       $("prod-marque").value = p?.marque || "";
       $("prod-categorie").value = p?.categorie || "Confiserie";
       $("prod-format").value = p?.format || "";
-      $("prod-prix").value = p?.prix ?? "";
-      $("prod-stock").value = p?.stock ?? 10;
+      $("prod-prix").value = p?.prix ?? 0;
+      $("prod-stock").value = p?.stock ?? 20;
       modalExistingImagePath = p?.image || "";
       modalImageBase64WebP = null;
       modalRawFile = null;
+      modalVariants = (p?.variants || []).map((v) => ({ name: v.name, image: v.image || "", newDataUrl: null }));
       $("prod-photo-preview").src = resolveImageSrc(modalExistingImagePath);
       $("prod-photo-file").value = "";
       $("prod-ai-status").textContent = "";
+      renderVariantEditor();
       $("product-modal").showModal();
     }
+
+    function renderVariantEditor() {
+      $("variant-edit-list").innerHTML = modalVariants.map((v, i) => `
+        <div class="variant-edit-row" data-vidx="${i}">
+          <img src="${esc(v.newDataUrl || resolveImageSrc(v.image || modalExistingImagePath))}" alt="" />
+          <input type="text" value="${esc(v.name)}" placeholder="Ex: Fraise, Vanille..." data-vname="${i}" />
+          <label style="cursor:pointer; background:#e2e8f0; padding:6px 8px; border-radius:7px; font-size:12px;">
+            📷
+            <input type="file" accept="image/*" style="display:none;" data-vfile="${i}" />
+          </label>
+          <button type="button" class="btn btn-danger" style="padding:5px 8px; font-size:12px;" data-vdel="${i}">✕</button>
+        </div>
+      `).join("");
+
+      $("variant-edit-list").querySelectorAll("[data-vname]").forEach((inp) => {
+        inp.oninput = () => { modalVariants[Number(inp.dataset.vname)].name = inp.value; };
+      });
+      $("variant-edit-list").querySelectorAll("[data-vfile]").forEach((inp) => {
+        inp.onchange = async () => {
+          const f = inp.files?.[0];
+          if (!f) return;
+          const idx = Number(inp.dataset.vfile);
+          modalVariants[idx].newDataUrl = await fileToCompressedWebP(f, 800, 0.84);
+          renderVariantEditor();
+        };
+      });
+      $("variant-edit-list").querySelectorAll("[data-vdel]").forEach((btn) => {
+        btn.onclick = () => {
+          modalVariants.splice(Number(btn.dataset.vdel), 1);
+          renderVariantEditor();
+        };
+      });
+    }
+
+    $("btn-add-variant-row").onclick = () => {
+      modalVariants.push({ name: "", image: modalExistingImagePath, newDataUrl: null });
+      renderVariantEditor();
+    };
 
     $("prod-photo-file").onchange = async (e) => {
       const file = e.target.files?.[0];
@@ -856,15 +965,31 @@
           localImagePreviewMap[imgPath] = modalImageBase64WebP;
         }
 
+        const cleanVariants = [];
+        modalVariants.forEach((v, idx) => {
+          const vName = (v.name || "").trim();
+          if (!vName) return;
+          let vImg = v.image || imgPath;
+          if (v.newDataUrl) {
+            const ext = v.newDataUrl.startsWith("data:image/webp") ? "webp" : "jpg";
+            const relPath = `data/images/${id}_v${idx}_${Date.now()}.${ext}`;
+            vImg = `./${relPath}`;
+            extraFiles.push({ path: relPath, base64: v.newDataUrl.split(",")[1] });
+            localImagePreviewMap[vImg] = v.newDataUrl;
+          }
+          cleanVariants.push({ name: vName, image: vImg });
+        });
+
         const entry = {
           id,
           nom: $("prod-nom").value.trim(),
           marque: $("prod-marque").value.trim(),
           categorie: $("prod-categorie").value,
           format: $("prod-format").value.trim(),
-          prix: Number($("prod-prix").value),
+          prix: Number($("prod-prix").value || 0),
           stock: Number($("prod-stock").value || 0),
-          image: imgPath,
+          image: imgPath || (cleanVariants[0]?.image || ""),
+          variants: cleanVariants,
           updatedAt: Date.now()
         };
 
@@ -918,7 +1043,7 @@
       return { base64: c.toDataURL("image/jpeg", 0.9).split(",")[1], mimeType: "image/jpeg" };
     }
 
-    async function dataUrlToCompressedWebP(dataUrl, maxSize = 800, quality = 0.82) {
+    async function dataUrlToCompressedWebP(dataUrl, maxSize = 800, quality = 0.85) {
       const img = new Image();
       img.src = dataUrl;
       await img.decode();
@@ -934,7 +1059,7 @@
       return webp.startsWith("data:image/webp") ? webp : c.toDataURL("image/jpeg", quality);
     }
 
-    async function fileToCompressedWebP(file, maxSize = 800, quality = 0.82) {
+    async function fileToCompressedWebP(file, maxSize = 800, quality = 0.85) {
       const url = URL.createObjectURL(file);
       try { return await dataUrlToCompressedWebP(url, maxSize, quality); }
       finally { URL.revokeObjectURL(url); }
@@ -959,7 +1084,7 @@
           contents: [{
             parts: [
               { text: `Analyse cette photo de produit vendu en gros. Retourne UNIQUEMENT un JSON avec :
-"nom" (nom commercial court en français), "marque" (ou ""), "categorie" ("Confiserie", "Cadeaux", "Boissons", "Épicerie" ou "Autre"), "format" (poids/pièces ou ""), "a_verifier" (true si flou/incertain sinon false).` },
+"nom" (nom commercial court en français), "marque" (ou ""), "categorie" ("Confiserie", "Épicerie", "Hygiène & Maison", "Boissons", "Cadeaux" ou "Autre"), "format" (poids/pièces ou ""), "a_verifier" (true si flou/incertain sinon false).` },
               { inlineData: { mimeType, data: base64 } }
             ]
           }],
@@ -1000,7 +1125,7 @@
       if (!inline) throw new Error("Aucune image retournée");
 
       const rawDataUrl = `data:${inline.mimeType || inline.mime_type};base64,${inline.data}`;
-      const compressedWebP = await dataUrlToCompressedWebP(rawDataUrl, 800, 0.82);
+      const compressedWebP = await dataUrlToCompressedWebP(rawDataUrl, 800, 0.85);
 
       return {
         nom: info.nom || file.name.replace(/\.[^.]+$/, ""),
@@ -1009,7 +1134,7 @@
         format: info.format || "",
         a_verifier: Boolean(info.a_verifier),
         prix: "",
-        stock: 10,
+        stock: 20,
         imageDataUrl: compressedWebP
       };
     }
@@ -1031,8 +1156,8 @@
         } catch (err) {
           batchDrafts.push({
             file: files[i], status: "error", error: err.message,
-            nom: files[i].name.replace(/\.[^.]+$/, ""), marque: "", categorie: "Autre", format: "", prix: "", stock: 10,
-            imageDataUrl: await fileToCompressedWebP(files[i], 600, 0.75)
+            nom: files[i].name.replace(/\.[^.]+$/, ""), marque: "", categorie: "Autre", format: "", prix: "", stock: 20,
+            imageDataUrl: await fileToCompressedWebP(files[i], 600, 0.78)
           });
         }
         $("batch-progress-bar").style.width = `${Math.round(((i + 1) / files.length) * 100)}%`;
@@ -1128,6 +1253,7 @@
             prix: Number(d.prix || 0),
             stock: Number(d.stock || 0),
             image: imgUrl,
+            variants: [],
             updatedAt: now + idx
           });
         });
@@ -1186,18 +1312,23 @@
       showToast(`Code ${code} enregistré !`);
     };
 
-    // ================= 9. PANIER & WHATSAPP =================
+    // ================= 9. PANIER (AVEC SAVEURS) & WHATSAPP =================
     function saveCart() {
       localStorage.setItem(STORAGE_CART_KEY, JSON.stringify(cart));
       $("cart-count").textContent = cart.reduce((sum, i) => sum + i.qty, 0);
     }
 
     function addToCart(id) {
-      const found = cart.find((i) => i.id === id);
+      const p = catalogue.products.find((x) => x.id === id);
+      if (!p) return;
+      const activeVar = getActiveVariant(p);
+      const variantName = activeVar?.variant?.name || "";
+      const key = `${id}::${variantName}`;
+      const found = cart.find((i) => i.key === key);
       if (found) found.qty++;
-      else cart.push({ id, qty: 1 });
+      else cart.push({ key, id, variant: variantName, qty: 1 });
       saveCart();
-      showToast("Ajouté au panier");
+      showToast(variantName ? `Ajouté : ${p.nom} (${variantName})` : `Ajouté : ${p.nom}`);
     }
 
     $("cart-fab").onclick = () => { renderCart(); $("cart-modal").showModal(); };
@@ -1216,22 +1347,34 @@
       renderCart();
     };
 
+    function getCartItemInfo(item) {
+      const p = catalogue.products.find((x) => x.id === item.id);
+      if (!p) return null;
+      const vObj = (p.variants || []).find((v) => v.name === item.variant);
+      const image = vObj?.image || p.image;
+      const prix = Number(vObj?.prix ?? p.prix ?? 0);
+      return { p, image, prix };
+    }
+
     function renderCart() {
       let subtotal = 0;
+      let hasUnpriced = false;
       const lines = cart.map((item) => {
-        const p = catalogue.products.find((x) => x.id === item.id);
-        if (!p) return "";
-        subtotal += Number(p.prix || 0) * item.qty;
+        const info = getCartItemInfo(item);
+        if (!info) return "";
+        const { p, image, prix } = info;
+        if (prix > 0) subtotal += prix * item.qty;
+        else hasUnpriced = true;
         return `<div class="cart-row">
-          <img src="${esc(resolveImageSrc(p.image))}" alt="" />
+          <img src="${esc(resolveImageSrc(image))}" alt="" />
           <div>
-            <strong>${esc(p.nom)}</strong>
-            <div class="small-note">${Number(p.prix).toFixed(2)} DH ${p.format ? "• " + esc(p.format) : ""}</div>
+            <strong>${esc(p.nom)}${item.variant ? ` — ${esc(item.variant)}` : ""}</strong>
+            <div class="small-note">${prix > 0 ? `${prix.toFixed(2)} DH` : "Prix sur demande"}${p.format ? " • " + esc(p.format) : ""}</div>
           </div>
           <div class="qty-ctrl">
-            <button data-q="-1" data-id="${esc(p.id)}">-</button>
+            <button data-q="-1" data-key="${esc(item.key)}">-</button>
             <span>${item.qty}</span>
-            <button data-q="1" data-id="${esc(p.id)}">+</button>
+            <button data-q="1" data-key="${esc(item.key)}">+</button>
           </div>
         </div>`;
       }).join("");
@@ -1239,53 +1382,69 @@
       $("cart-items").innerHTML = lines || `<p class="small-note">Votre panier est vide.</p>`;
       $("cart-items").querySelectorAll("[data-q]").forEach((b) => {
         b.onclick = () => {
-          const item = cart.find((i) => i.id === b.dataset.id);
+          const item = cart.find((i) => i.key === b.dataset.key);
           if (!item) return;
           item.qty += Number(b.dataset.q);
-          if (item.qty <= 0) cart = cart.filter((i) => i.id !== b.dataset.id);
+          if (item.qty <= 0) cart = cart.filter((i) => i.key !== b.dataset.key);
           saveCart();
           renderCart();
         };
       });
 
       let discount = 0;
-      if (appliedPromo) {
+      if (appliedPromo && subtotal > 0) {
         discount = appliedPromo.type === "percent"
           ? subtotal * (appliedPromo.value / 100)
           : appliedPromo.value;
         discount = Math.min(subtotal, discount);
       }
 
-      $("cart-subtotal").textContent = `${subtotal.toFixed(2)} DH`;
+      $("cart-subtotal").textContent = subtotal > 0 ? `${subtotal.toFixed(2)} DH` : (hasUnpriced ? "Sur demande" : "0.00 DH");
       $("cart-discount-row").style.display = discount > 0 ? "flex" : "none";
       $("cart-discount").textContent = `-${discount.toFixed(2)} DH`;
-      $("cart-total").textContent = `${Math.max(0, subtotal - discount).toFixed(2)} DH`;
+      const finalTotal = Math.max(0, subtotal - discount);
+      $("cart-total").textContent = finalTotal > 0
+        ? `${finalTotal.toFixed(2)} DH${hasUnpriced ? " (+ articles sur demande)" : ""}`
+        : (hasUnpriced ? "Sur demande" : "0.00 DH");
     }
 
     $("btn-whatsapp").onclick = () => {
       if (!cart.length) return;
       let subtotal = 0;
+      let hasUnpriced = false;
       const lignes = cart.map((i) => {
-        const p = catalogue.products.find((x) => x.id === i.id);
-        if (!p) return null;
-        const totalLigne = Number(p.prix || 0) * i.qty;
-        subtotal += totalLigne;
-        return `- ${i.qty}x ${p.nom}${p.format ? " (" + p.format + ")" : ""} : ${totalLigne.toFixed(2)} DH`;
+        const info = getCartItemInfo(i);
+        if (!info) return null;
+        const { p, prix } = info;
+        const label = `${p.nom}${i.variant ? " — " + i.variant : ""}${p.format ? " (" + p.format + ")" : ""}`;
+        if (prix > 0) {
+          const totalLigne = prix * i.qty;
+          subtotal += totalLigne;
+          return `- ${i.qty}x ${label} : ${totalLigne.toFixed(2)} DH`;
+        } else {
+          hasUnpriced = true;
+          return `- ${i.qty}x ${label} : Prix sur demande`;
+        }
       }).filter(Boolean);
 
       let discount = 0;
-      if (appliedPromo) {
+      if (appliedPromo && subtotal > 0) {
         discount = appliedPromo.type === "percent" ? subtotal * (appliedPromo.value / 100) : appliedPromo.value;
         discount = Math.min(subtotal, discount);
       }
+
+      const finalTotal = Math.max(0, subtotal - discount);
+      const totalLine = finalTotal > 0
+        ? `Total estimé : ${finalTotal.toFixed(2)} DH${hasUnpriced ? " (+ articles sur demande)" : ""}`
+        : "Total : Merci de me confirmer les prix.";
 
       const msg = [
         `Bonjour, voici ma commande (${catalogue.shopName}) :`,
         "",
         ...lignes,
         "",
-        appliedPromo ? `Code promo (${appliedPromo.code}) : -${discount.toFixed(2)} DH` : null,
-        `Total estimé : ${Math.max(0, subtotal - discount).toFixed(2)} DH`
+        appliedPromo && discount > 0 ? `Code promo (${appliedPromo.code}) : -${discount.toFixed(2)} DH` : null,
+        totalLine
       ].filter((x) => x !== null).join("\n");
 
       const waNum = (catalogue.whatsapp || "").replace(/\D/g, "");
@@ -1296,7 +1455,7 @@
     };
 
     // ================= 10. PWA & AUTO-NETTOYAGE CACHE =================
-    const APP_VERSION = "2026-12-29-v3";
+    const APP_VERSION = "2026-12-29-v6";
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").then((r) => r.update()).catch(() => {});
     }
