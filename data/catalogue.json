@@ -1,7 +1,6 @@
 {
   "shopName": "Catalogue Dépôt",
   "whatsapp": "",
-  "promos": [],
   "products": [
     {
       "id": "tete-cake",
@@ -247,31 +246,6 @@
       "updatedAt": 1798574500001
     },
     {
-      "id": "tete-rolls",
-      "nom": "TETE Rolls — Gâteau Roulé",
-      "marque": "TETE",
-      "categorie": "Confiserie",
-      "format": "Sachet individuel",
-      "prix": 0,
-      "stock": 20,
-      "image": "./data/images/tete-rolls-chocolat.webp",
-      "variants": [
-        {
-          "name": "Chocolat-Vanille",
-          "image": "./data/images/tete-rolls-chocolat.webp"
-        },
-        {
-          "name": "Mix",
-          "image": "./data/images/tete-rolls-chocolat.webp"
-        },
-        {
-          "name": "Fraise",
-          "image": "./data/images/tete-rolls-chocolat.webp"
-        }
-      ],
-      "updatedAt": 1798574600006
-    },
-    {
       "id": "ciglo-cacahuetes",
       "nom": "CIGLO XII — Cacahuètes Grillées",
       "marque": "CIGLO XII",
@@ -354,5 +328,6 @@
       "variants": [],
       "updatedAt": 1798574600001
     }
-  ]
+  ],
+  "promos": []
 }
