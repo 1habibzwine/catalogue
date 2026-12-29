@@ -246,27 +246,6 @@
       "updatedAt": 1798574500001
     },
     {
-      "id": "delfi-maquereau",
-      "nom": "Delfi — Filets de Maquereau",
-      "marque": "Delfi",
-      "categorie": "Épicerie",
-      "format": "Omega 3",
-      "prix": 0,
-      "stock": 20,
-      "image": "./data/images/delfi-huile.webp",
-      "variants": [
-        {
-          "name": "Huile végétale",
-          "image": "./data/images/delfi-huile.webp"
-        },
-        {
-          "name": "Sauce tomate",
-          "image": "./data/images/delfi-tomate.webp"
-        }
-      ],
-      "updatedAt": 1798574600003
-    },
-    {
       "id": "delmonaco-maquereau",
       "nom": "DELMONACO — Morceaux de Maquereau",
       "marque": "DELMONACO",
