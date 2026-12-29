@@ -244,18 +244,6 @@
       "image": "./data/images/catplus-terrine-volaille.webp",
       "variants": [],
       "updatedAt": 1798574500001
-    },
-    {
-      "id": "almohajir-maquereau",
-      "nom": "Almohajir — Filets de Maquereau",
-      "marque": "Almohajir",
-      "categorie": "Épicerie",
-      "format": "Huile végétale • Omega 3",
-      "prix": 0,
-      "stock": 20,
-      "image": "./data/images/almohajir-maquereau.webp",
-      "variants": [],
-      "updatedAt": 1798574600001
     }
   ],
   "promos": []
