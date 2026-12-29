@@ -246,18 +246,6 @@
       "updatedAt": 1798574500001
     },
     {
-      "id": "delmonaco-maquereau",
-      "nom": "DELMONACO — Morceaux de Maquereau",
-      "marque": "DELMONACO",
-      "categorie": "Épicerie",
-      "format": "Sauce tomate & piment • Omega 3",
-      "prix": 0,
-      "stock": 20,
-      "image": "./data/images/delmonaco-maquereau.webp",
-      "variants": [],
-      "updatedAt": 1798574600002
-    },
-    {
       "id": "almohajir-maquereau",
       "nom": "Almohajir — Filets de Maquereau",
       "marque": "Almohajir",
