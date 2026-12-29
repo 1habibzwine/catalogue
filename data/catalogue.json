@@ -246,44 +246,6 @@
       "updatedAt": 1798574500001
     },
     {
-      "id": "ciglo-cacahuetes",
-      "nom": "CIGLO XII — Cacahuètes Grillées",
-      "marque": "CIGLO XII",
-      "categorie": "Confiserie",
-      "format": "3 DH",
-      "prix": 3,
-      "stock": 20,
-      "image": "./data/images/ciglo-cacahuetes.webp",
-      "variants": [
-        {
-          "name": "Fromage & Oignon",
-          "image": "./data/images/ciglo-cacahuetes.webp"
-        }
-      ],
-      "updatedAt": 1798574600005
-    },
-    {
-      "id": "delicia-confiture",
-      "nom": "Délicia — Confiture 100 % Naturelle",
-      "marque": "Délicia",
-      "categorie": "Épicerie",
-      "format": "Bocal en verre",
-      "prix": 0,
-      "stock": 20,
-      "image": "./data/images/delicia-confiture-abricot.webp",
-      "variants": [
-        {
-          "name": "Abricot",
-          "image": "./data/images/delicia-confiture-abricot.webp"
-        },
-        {
-          "name": "Fraise",
-          "image": "./data/images/delicia-confiture-fraise.webp"
-        }
-      ],
-      "updatedAt": 1798574600004
-    },
-    {
       "id": "delfi-maquereau",
       "nom": "Delfi — Filets de Maquereau",
       "marque": "Delfi",
