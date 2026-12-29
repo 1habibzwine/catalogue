@@ -1,77 +1,1316 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mon Catalogue</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1f3a5f">
-<style>
-:root{--f:#f5f6f8;--t:#111827;--a:#1f3a5f;--c:#fff;--l:#dde1e7}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--f);color:var(--t)}
-header{position:sticky;top:0;z-index:2;background:var(--c);border-bottom:1px solid var(--l);padding:calc(12px + env(safe-area-inset-top)) 14px 0}
-.r{display:flex;gap:8px;align-items:center}h1{font-size:20px;font-weight:600;margin:0;flex:1}
-button,input,select,.pick{font:inherit;font-size:15px;border-radius:6px;border:1px solid var(--l);padding:9px 12px;background:var(--c);color:var(--t)}
-button.go{background:var(--a);color:#fff;border-color:var(--a)}
-#q{width:100%;margin-top:10px;background:var(--f)}nav{display:flex;gap:18px;overflow-x:auto;margin-top:6px}
-nav button{white-space:nowrap;border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 0;color:#6b7280}nav .on{color:var(--a);border-bottom-color:var(--a);font-weight:600}
-#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;padding:12px}
-article{background:var(--c);border:1px solid var(--l);border-radius:8px;overflow:hidden}
-article img,.v{width:100%;aspect-ratio:1;object-fit:cover;display:grid;place-items:center;background:#e9ebef;color:#6b7280;font-size:13px}
-article div{padding:10px}article strong{display:block;font-weight:500;font-size:14px}b{display:block;color:var(--a);margin:4px 0}small{color:#6b7280}
-#boss{padding:0 12px 16px;display:none;flex-wrap:wrap;gap:8px}body.boss #boss{display:flex}
-dialog{border:1px solid var(--l);border-radius:10px;width:min(92vw,380px);color:var(--t)}form{display:grid;gap:10px}.pick{text-align:center}
-#pv{max-width:100%;max-height:220px;justify-self:center}
-</style></head><body>
-<header><div class="r"><h1>Mon Catalogue</h1><button id="lock">Paramètres</button></div>
-<input id="q" placeholder="Chercher un produit" aria-label="Chercher un produit"><nav id="n"></nav></header>
-<main id="g"></main>
-<div id="boss"><button class="go" id="add">Ajouter un produit</button><button id="cat">Ajouter une catégorie</button><button id="delcat">Supprimer la catégorie</button><button id="exp">Exporter le catalogue</button></div>
-<div style="padding:0 12px 24px"><button id="imp">Mettre à jour le catalogue</button><input type="file" id="file" accept=".json" hidden></div>
-<dialog id="d"><form method="dialog" id="fm">
-<input id="nom" placeholder="Nom du produit" required><input id="prix" type="number" step="0.01" min="0" placeholder="Prix en DH" required>
-<input id="info" placeholder="Détail (ex. carton de 24)"><select id="sc"></select>
-<label class="pick">Prendre une photo<input id="cam" type="file" accept="image/*" capture="environment" hidden></label>
-<label class="pick">Choisir dans la galerie<input id="ph" type="file" accept="image/*" hidden></label>
-<label><input id="hd" type="checkbox" checked> Améliorer la photo</label><img id="pv" alt="Aperçu de la photo" hidden><button class="go">Enregistrer</button><button type="button" onclick="d.close()">Annuler</button></form></dialog>
-<script>
-const $=i=>document.getElementById(i),d=$('d');
-let data={cats:['Gâteaux','Chocolats','Bonbons','Biscuits'],items:[]},sel='Tout',boss=false,edit=null;
-const idb=(m,v)=>new Promise((ok,no)=>{const o=indexedDB.open('catalogue',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');o.onerror=no;o.onsuccess=()=>{const tx=o.result.transaction('k',m),s=tx.objectStore('k'),r=v?s.put(v,'data'):s.get('data');tx.oncomplete=()=>ok(r.result);tx.onerror=tx.onabort=no}});
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-function save(){idb('readwrite',data).catch(()=>alert('Enregistrement impossible sur ce téléphone.'));draw()}
-function draw(){
- $('n').innerHTML=['Tout',...data.cats].map(c=>`<button class="${c==sel?'on':''}">${esc(c)}</button>`).join('');
- const q=$('q').value.toLowerCase();
- const list=data.items.filter(p=>(sel=='Tout'||p.cat==sel)&&p.nom.toLowerCase().includes(q));
- $('g').innerHTML=list.map(p=>`<article>${/^data:image\//.test(p.img)?`<img src="${esc(p.img)}" alt="">`:'<span class="v">Sans photo</span>'}<div><strong>${esc(p.nom)}</strong><b>${esc(p.prix)} DH</b><small>${esc(p.info)}</small>${boss?`<p><button data-e="${esc(p.id)}">Modifier</button> <button data-x="${esc(p.id)}">Retirer</button></p>`:''}</div></article>`).join('')||'<p>Aucun produit ici. Le patron peut en ajouter avec le bouton « Paramètres ».</p>';
- document.body.classList.toggle('boss',boss);$('lock').textContent=boss?'Fermer':'Paramètres';$('imp').hidden=false}
-$('n').onclick=e=>{if(e.target.tagName=='BUTTON'){sel=e.target.textContent;draw()}};
-$('q').oninput=draw;
-function code(){return new Promise(r=>{const m=document.createElement('dialog');m.innerHTML='<form method="dialog"><label for="k">Code d’accès</label><input id="k" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="go" value="ok">OK</button><button value="no">Annuler</button></form>';document.body.append(m);m.onclose=()=>{r(m.returnValue=='ok'?m.querySelector('input').value:null);m.remove()};m.showModal()})}
-const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-$('lock').onclick=async()=>{if(boss)boss=false;else{const c=await code();if(c!==null){if(await sha(c.trim().replace(/’/g,"'"))=='49200d57812c4798d0513e15ba067f3d041eef8262c446181079a02a699a3f0d')boss=true;else alert('Code incorrect')}}draw()};
-function open_(p){edit=p;$('fm').reset();src=null;job=null;pic=p?p.img:'';show();$('sc').innerHTML=data.cats.map(c=>`<option>${esc(c)}</option>`).join('');
- if(p){$('nom').value=p.nom;$('prix').value=p.prix;$('info').value=p.info;$('sc').value=p.cat}else if(sel!='Tout')$('sc').value=sel;d.showModal()}
-$('add').onclick=()=>data.cats.length?open_(null):alert('Ajoutez d’abord une catégorie.');
-$('g').onclick=e=>{const{e:m,x}=e.target.dataset;if(m)open_(data.items.find(p=>p.id==m));
- if(x&&confirm('Retirer ce produit ?')){data.items=data.items.filter(p=>p.id!=x);save()}};
-let pic='',src=null,job;
-async function photo(f){const b=await createImageBitmap(f),k=Math.min(1,800/Math.max(b.width,b.height)),c=document.createElement('canvas'),w=c.width=Math.round(b.width*k),h=c.height=Math.round(b.height*k),x=c.getContext('2d');
- x.drawImage(b,0,0,w,h);if($('hd').checked){const im=x.getImageData(0,0,w,h),p=im.data,o=p.slice(),H=new Array(256).fill(0);
- for(let i=0;i<p.length;i+=4)H[(p[i]*3+p[i+1]*6+p[i+2])/10|0]++;
- const at=q=>{let s=0,i=0;while(i<255&&(s+=H[i])<w*h*q)i++;return i},lo=Math.min(at(.01),60),hi=Math.max(at(.99),190),g=255/(hi-lo);
- for(let i=0;i<p.length;i+=4){const v=[0,1,2].map(j=>{const n=i+j,row=w*4;let s=o[n];if(o[n-row]!==undefined&&o[n+row]!==undefined)s+=(4*o[n]-o[n-4]-o[n+4]-o[n-row]-o[n+row])*.25;return(s-lo)*g});
-  const m=(v[0]+v[1]+v[2])/3;for(let j=0;j<3;j++)p[i+j]=m+(v[j]-m)*1.15}x.putImageData(im,0,0)}
- return c.toDataURL('image/jpeg',.8)}
-function show(){$('pv').src=pic;$('pv').hidden=!pic}
-function make(){if(src)job=photo(src).then(u=>{pic=u;show()}).catch(()=>alert('Photo illisible.'))}
-for(const i of['cam','ph'])$(i).onchange=e=>{src=e.target.files[0]||src;make()};$('hd').onchange=make;
-$('fm').onsubmit=async e=>{e.preventDefault();const p=edit||{id:Date.now().toString(),img:''};
- await job;if(pic)p.img=pic;
- Object.assign(p,{nom:$('nom').value,prix:$('prix').value,info:$('info').value,cat:$('sc').value});
- if(!edit)data.items.push(p);d.close();save()};
-$('cat').onclick=()=>{const c=(prompt('Nom de la nouvelle catégorie')||'').trim();if(c&&c!='Tout'&&!data.cats.includes(c)){data.cats.push(c);save()}};
-$('delcat').onclick=()=>{if(sel=='Tout')return alert('Choisissez d’abord une catégorie en haut.');
- if(confirm('Supprimer « '+sel+' » et ses produits ?')){data.cats=data.cats.filter(c=>c!=sel);data.items=data.items.filter(p=>p.cat!=sel);sel='Tout';save()}};
-$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='catalogue.json';a.click()};
-$('imp').onclick=()=>$('file').click();
-$('file').onchange=async e=>{try{const n=JSON.parse(await e.target.files[0].text());if(!Array.isArray(n.cats)||!n.items.every(p=>typeof p.nom=='string'))throw 0;
- if(confirm('Remplacer le catalogue de ce téléphone ?')){data=n;sel='Tout';save()}}catch(x){alert('Ce fichier n’est pas un catalogue valide.')}e.target.value=''};
-idb('readonly').then(v=>{if(v)data=v;else try{data=JSON.parse(localStorage.cat);save()}catch(e){}draw()}).catch(draw);if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
-</script></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Catalogue Grossiste</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f172a;
+      --accent: #16a34a;
+      --blue: #2563eb;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 92px; }
+
+    /* Visibilité strictement réservée au propriétaire */
+    .admin-only { display: none !important; }
+    body.is-admin .admin-only { display: flex !important; }
+    body.is-admin #open-login-btn { display: none; }
+
+    /* Barre propriétaire */
+    .admin-bar {
+      position: sticky; top: 0; z-index: 200;
+      background: #0f172a; color: #fff;
+      padding: 10px 14px; gap: 8px; flex-wrap: wrap;
+      align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+    }
+    .admin-bar-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .admin-bar button {
+      background: #1e293b; color: #fff; border: 1px solid #334155;
+      padding: 7px 11px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600;
+    }
+    .admin-bar button.primary { background: var(--blue); border-color: var(--blue); }
+    .admin-bar button.danger { background: #991b1b; border-color: #991b1b; }
+
+    /* Toast notification */
+    #toast {
+      position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; z-index: 500; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s; box-shadow: 0 8px 24px rgba(0,0,0,0.25); max-width: 92vw; text-align: center;
+    }
+    #toast.show { opacity: 1; }
+
+    /* En-tête public */
+    header {
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 16px; position: sticky; top: 0; z-index: 100;
+    }
+    body.is-admin header { position: static; }
+    .header-inner { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .brand-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .brand-row h1 { font-size: 20px; font-weight: 800; }
+    #search-input {
+      width: 100%; padding: 11px 14px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 15px; background: var(--bg);
+    }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+    .tab {
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      padding: 7px 14px; border-radius: 999px; font-size: 13px; cursor: pointer; white-space: nowrap;
+    }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Grille produits */
+    main { max-width: 1100px; margin: 18px auto; padding: 0 14px; }
+    .grid {
+      display: grid; gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    }
+    @media (min-width: 640px) { .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card-img-wrap {
+      aspect-ratio: 1 / 1; background: #ffffff;
+      display: flex; align-items: center; justify-content: center; padding: 10px;
+      border-bottom: 1px solid #f1f5f9; position: relative;
+    }
+    .card-img-wrap img { width: 100%; height: 100%; object-fit: contain; }
+    .stock-badge {
+      position: absolute; top: 8px; left: 8px; font-size: 11px; font-weight: 600;
+      padding: 3px 8px; border-radius: 999px; background: #dcfce7; color: #166534;
+    }
+    .stock-badge.out { background: #fee2e2; color: #991b1b; }
+
+    .card-body { padding: 12px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+    .card-meta { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
+    .card-title { font-size: 15px; font-weight: 700; line-height: 1.25; }
+    .card-format { font-size: 12px; color: var(--muted); }
+    .card-price { font-size: 17px; font-weight: 800; color: var(--primary); margin-top: auto; padding-top: 6px; }
+
+    .btn {
+      border: none; border-radius: 10px; padding: 10px 12px; font-weight: 600;
+      cursor: pointer; font-size: 14px; transition: opacity 0.15s;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-add { background: var(--primary); color: #fff; width: 100%; margin-top: 8px; }
+    .btn-wa { background: var(--accent); color: #fff; }
+    .btn-sec { background: #e2e8f0; color: var(--text); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+
+    .card-admin-actions {
+      gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border);
+    }
+    .card-admin-actions button { flex: 1; padding: 6px; font-size: 12px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; }
+
+    /* Panier flottant */
+    #cart-fab {
+      position: fixed; right: 16px; bottom: 18px; z-index: 150;
+      background: var(--accent); color: #fff; border: none; border-radius: 999px;
+      padding: 13px 18px; font-weight: 700; font-size: 15px; cursor: pointer;
+      box-shadow: 0 6px 20px rgba(22,163,74,0.35); display: flex; align-items: center; gap: 8px;
+    }
+
+    footer { text-align: center; padding: 26px 16px; color: var(--muted); font-size: 13px; }
+    #open-login-btn { background: none; border: none; cursor: pointer; opacity: 0.35; font-size: 16px; margin-left: 8px; }
+    #open-login-btn:hover { opacity: 0.9; }
+
+    /* Modales */
+    dialog {
+      margin: auto; border: none; border-radius: 16px; padding: 0;
+      width: min(94vw, 520px); max-height: 90vh; overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+    }
+    dialog.wide { width: min(96vw, 880px); }
+    dialog::backdrop { background: rgba(15,23,42,0.55); backdrop-filter: blur(2px); }
+    .modal-head {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; background: #fff;
+    }
+    .modal-body { padding: 16px 18px; overflow-y: auto; max-height: calc(90vh - 120px); display: flex; flex-direction: column; gap: 12px; }
+    .modal-foot { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; background: #f8fafc; }
+
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #334155; }
+    input, select {
+      padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 14px; width: 100%;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .help-link { font-size: 12px; color: var(--blue); text-decoration: none; font-weight: 600; }
+    .help-link:hover { text-decoration: underline; }
+
+    /* Panier */
+    .cart-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .cart-row img { width: 48px; height: 48px; object-fit: contain; background: #fff; border: 1px solid var(--border); border-radius: 8px; }
+    .qty-ctrl { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+    .qty-ctrl button { width: 28px; height: 28px; border: 1px solid var(--border); background: #fff; border-radius: 6px; cursor: pointer; font-weight: 700; }
+
+    /* Brouillons IA en lot */
+    .draft-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+    .draft-card {
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px;
+      background: #fff; display: flex; flex-direction: column; gap: 8px;
+    }
+    .draft-card.warn { border-color: #f59e0b; background: #fffbeb; }
+    .draft-card img { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; background: #fff; border: 1px solid #f1f5f9; border-radius: 8px; }
+    .progress-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--blue); transition: width 0.25s; }
+    .small-note { font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .error-text { color: var(--danger); font-size: 13px; }
+    .pill-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; padding: 10px 12px; border-radius: 10px; font-size: 12px; line-height: 1.45; }
+  </style>
+</head>
+<body>
+
+  <!-- Barre Propriétaire (invisible pour les visiteurs) -->
+  <div class="admin-bar admin-only">
+    <strong>Mode Propriétaire</strong>
+    <div class="admin-bar-actions">
+      <button id="btn-batch-ai" class="primary">+ Import IA (lot)</button>
+      <button id="btn-add-manual">+ Produit</button>
+      <button id="btn-promos">Codes promo</button>
+      <button id="btn-settings">Paramètres & Clé API</button>
+      <button id="btn-logout" class="danger">Déconnexion</button>
+    </div>
+  </div>
+
+  <!-- En-tête public -->
+  <header>
+    <div class="header-inner">
+      <div class="brand-row">
+        <h1 id="shop-title">Catalogue Dépôt</h1>
+        <span class="small-note" id="product-count"></span>
+      </div>
+      <input type="search" id="search-input" placeholder="Rechercher un produit, une marque..." />
+      <div class="tabs" id="category-tabs"></div>
+    </div>
+  </header>
+
+  <!-- Grille catalogue -->
+  <main>
+    <div id="product-grid" class="grid"></div>
+    <p id="empty-state" style="display:none; text-align:center; color:#64748b; padding:40px 0;">
+      Aucun produit dans le catalogue pour le moment.
+    </p>
+  </main>
+
+  <footer>
+    <span>Catalogue de gros</span>
+    <button id="open-login-btn" title="Accès propriétaire">🔒</button>
+  </footer>
+
+  <!-- Panier -->
+  <button id="cart-fab">🛒 Panier (<span id="cart-count">0</span>)</button>
+  <div id="toast"></div>
+
+  <!-- MODALE PANIER & WHATSAPP -->
+  <dialog id="cart-modal">
+    <div class="modal-head">
+      <h3>Votre commande</h3>
+      <button class="btn btn-sec" onclick="this.closest('dialog').close()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="cart-items"></div>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <input id="promo-input" placeholder="Code de réduction négocié (ex: K915)" />
+        <button id="btn-apply-promo" class="btn btn-sec" style="white-space:nowrap;">Appliquer</button>
+      </div>
+      <p id="promo-msg" class="small-note"></p>
+      <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; flex-direction:column; gap:4px;">
+        <div style="display:flex; justify-content:space-between;">
+          <span>Sous-total</span><strong id="cart-subtotal">0 DH</strong>
+        </div>
+        <div id="cart-discount-row" style="display:none; justify-content:space-between; color:var(--accent);">
+          <span>Remise</span><strong id="cart-discount">-0 DH</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:18px;">
+          <span>Total estimé</span><strong id="cart-total">0 DH</strong>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button id="btn-clear-cart" class="btn btn-sec">Vider</button>
+      <button id="btn-whatsapp" class="btn btn-wa">Envoyer sur WhatsApp</button>
+    </div>
+  </dialog>
+
+  <!-- MODALE CONNEXION PROPRIÉTAIRE (SANS FIREBASE, VIA TOKEN GITHUB) -->
+  <dialog id="login-modal">
+    <div class="modal-head">
+      <h3>Connexion Propriétaire</h3>
+      <button class="btn btn-sec" onclick="this.closest('dialog').close()">✕</button>
+    </div>
+    <form id="login-form">
+      <div class="modal-body">
+        <div class="pill-info">
+          Connecte-toi <strong>une seule fois</strong> : tes accès restent sauvegardés sur cet appareil. Aucun visiteur n'a de compte à créer.
+        </div>
+        <label>
+          <span style="display:flex; justify-content:space-between; align-items:center;">
+            Clé d'accès GitHub (Token)
+            <a class="help-link" href="https://github.com/settings/tokens/new?scopes=public_repo&description=Catalogue+Admin" target="_blank" rel="noopener">Créer en 1 clic ↗</a>
+          </span>
+          <input type="password" id="login-gh-token" placeholder="ghp_... ou github_pat_..." required />
+        </label>
+        <p class="small-note">Clique sur « Créer en 1 clic », descends en bas, clique sur <strong>Generate token</strong> et colle-le ici (coche <code>repo</code> si le dépôt est privé).</p>
+        <label>
+          <span style="display:flex; justify-content:space-between; align-items:center;">
+            Clé API Gemini (optionnel maintenant)
+            <a class="help-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Obtenir ma clé ↗</a>
+          </span>
+          <input type="password" id="login-gemini-key" placeholder="AIza..." />
+        </label>
+        <p id="login-error" class="error-text"></p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-sec" onclick="this.closest('dialog').close()">Annuler</button>
+        <button type="submit" id="btn-login-submit" class="btn btn-blue">Connexion</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODALE PARAMÈTRES PROPRIÉTAIRE (BOUTIQUE + CLÉ API GEMINI) -->
+  <dialog id="settings-modal">
+    <div class="modal-head">
+      <h3>Paramètres & Clé API</h3>
+      <button class="btn btn-sec" onclick="this.closest('dialog').close()">✕</button>
+    </div>
+    <form id="settings-form">
+      <div class="modal-body">
+        <label>Nom de la boutique (affiché aux clients)
+          <input type="text" id="set-shop-name" required />
+        </label>
+        <label>Numéro WhatsApp commandes (ex: 212612345678, sans +)
+          <input type="text" id="set-whatsapp" placeholder="212600000000" />
+        </label>
+        <hr style="border:none; border-top:1px solid var(--border); margin:4px 0;" />
+        <label>
+          <span style="display:flex; justify-content:space-between; align-items:center;">
+            Clé API Gemini (sauvegardée sur cet appareil)
+            <a class="help-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">AI Studio ↗</a>
+          </span>
+          <input type="password" id="set-gemini-key" placeholder="AIza..." />
+        </label>
+        <div class="row-2">
+          <label>Modèle texte (nom/JSON)
+            <input type="text" id="set-text-model" required />
+          </label>
+          <label>Modèle édition image
+            <input type="text" id="set-image-model" required />
+          </label>
+        </div>
+        <div class="row-2">
+          <label>Compte GitHub (auto)
+            <input type="text" id="set-gh-owner" required />
+          </label>
+          <label>Dépôt GitHub (auto)
+            <input type="text" id="set-gh-repo" required />
+          </label>
+        </div>
+        <p class="small-note">Les clés API et GitHub restent uniquement sur ton appareil (jamais envoyées dans le catalogue public).</p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-sec" onclick="this.closest('dialog').close()">Fermer</button>
+        <button type="submit" id="btn-save-settings" class="btn btn-blue">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODALE AJOUT / ÉDITION DIRECTE PRODUIT -->
+  <dialog id="product-modal">
+    <div class="modal-head">
+      <h3 id="product-modal-title">Produit</h3>
+      <button class="btn btn-sec" onclick="this.closest('dialog').close()">✕</button>
+    </div>
+    <form id="product-form">
+      <input type="hidden" id="prod-id" />
+      <div class="modal-body">
+        <div style="display:flex; gap:12px; align-items:center;">
+          <img id="prod-photo-preview" src="" alt="" style="width:90px; height:90px; object-fit:contain; background:#fff; border:1px solid var(--border); border-radius:10px;" />
+          <div style="flex:1; display:flex; flex-direction:column; gap:6px;">
+            <input type="file" id="prod-photo-file" accept="image/*" />
+            <button type="button" id="btn-ai-single" class="btn btn-blue" style="padding:7px 10px; font-size:13px;">
+              ✨ Fond blanc + lire nom (Gemini)
+            </button>
+            <span id="prod-ai-status" class="small-note"></span>
+          </div>
+        </div>
+        <label>Nom du produit
+          <input id="prod-nom" required />
+        </label>
+        <div class="row-2">
+          <label>Marque
+            <input id="prod-marque" />
+          </label>
+          <label>Catégorie
+            <select id="prod-categorie">
+              <option>Confiserie</option>
+              <option>Cadeaux</option>
+              <option>Boissons</option>
+              <option>Épicerie</option>
+              <option>Autre</option>
+            </select>
+          </label>
+        </div>
+        <div class="row-2">
+          <label>Unité / Format (ex: Carton 24 pcs)
+            <input id="prod-format" placeholder="Carton / Boîte / Pièce" />
+          </label>
+          <label>Prix (DH)
+            <input type="number" step="0.01" id="prod-prix" required />
+          </label>
+        </div>
+        <label>Stock disponible
+          <input type="number" id="prod-stock" value="10" min="0" />
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-sec" onclick="this.closest('dialog').close()">Annuler</button>
+        <button type="submit" id="btn-save-prod" class="btn btn-blue">Enregistrer sur le site</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODALE IMPORT IA GEMINI EN LOT -->
+  <dialog id="batch-modal" class="wide">
+    <div class="modal-head">
+      <h3>Studio IA en lot (Gemini)</h3>
+      <button class="btn btn-sec" onclick="this.closest('dialog').close()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <input type="file" id="batch-files" accept="image/*" multiple style="flex:1;" />
+        <button id="btn-start-batch" class="btn btn-blue">Lancer le traitement IA</button>
+      </div>
+      <div id="batch-progress-wrap" style="display:none; flex-direction:column; gap:6px;">
+        <div class="progress-track"><div id="batch-progress-bar" class="progress-fill"></div></div>
+        <span id="batch-progress-text" class="small-note"></span>
+      </div>
+      <div id="batch-drafts" class="draft-list"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-sec" onclick="this.closest('dialog').close()">Fermer</button>
+      <button type="button" id="btn-publish-batch" class="btn btn-wa" disabled>Publier tout sur le site</button>
+    </div>
+  </dialog>
+
+  <!-- MODALE CODES DE RÉDUCTION NÉGOCIÉS -->
+  <dialog id="promos-modal">
+    <div class="modal-head">
+      <h3>Codes de réduction négociés</h3>
+      <button class="btn btn-sec" onclick="this.closest('dialog').close()">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="promo-create-form" style="display:grid; grid-template-columns:1fr 82px 86px auto; gap:6px;">
+        <input id="new-promo-code" placeholder="Ex: K915" required />
+        <select id="new-promo-type">
+          <option value="percent">%</option>
+          <option value="fixed">DH</option>
+        </select>
+        <input id="new-promo-val" type="number" step="0.01" placeholder="Val" required />
+        <button type="submit" class="btn btn-blue">+</button>
+      </form>
+      <div id="promos-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </dialog>
+
+  <script>
+    // ================= 1. DÉTECTION AUTOMATIQUE DU DÉPÔT GITHUB =================
+    function detectGitHubRepo() {
+      let owner = "1habibzwine";
+      let repo = "catalogue";
+      if (location.hostname.endsWith(".github.io")) {
+        owner = location.hostname.split(".")[0];
+        const seg = location.pathname.split("/").filter(Boolean)[0];
+        repo = seg || `${owner}.github.io`;
+      }
+      return { owner, repo };
+    }
+
+    const detected = detectGitHubRepo();
+    const STORAGE_OWNER_KEY = "catalogue_owner_session_v1";
+    const STORAGE_CART_KEY = "catalogue_cart_v1";
+    const API_GEMINI = "https://generativelanguage.googleapis.com/v1beta/models";
+    const CATEGORIES = ["Tout", "Confiserie", "Cadeaux", "Boissons", "Épicerie", "Autre"];
+
+    let ownerSession = JSON.parse(localStorage.getItem(STORAGE_OWNER_KEY) || "null");
+    let catalogue = {
+      shopName: "Catalogue Dépôt",
+      whatsapp: "",
+      products: [],
+      promos: []
+    };
+
+    let activeCategory = "Tout";
+    let searchTerm = "";
+    let cart = JSON.parse(localStorage.getItem(STORAGE_CART_KEY) || "[]");
+    let appliedPromo = null;
+    let batchDrafts = [];
+    let localImagePreviewMap = {};
+    let modalImageBase64WebP = null;
+    let modalExistingImagePath = "";
+    let modalRawFile = null;
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove("show"), 3200);
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+      }
+      return btoa(bin);
+    }
+
+    // ================= 2. API GITHUB (ZÉRO FIREBASE, COMMIT ATOMIQUE) =================
+    function ghHeaders() {
+      return {
+        Authorization: `Bearer ${ownerSession.githubToken}`,
+        Accept: "application/vnd.github+json",
+        "Content-Type": "application/json"
+      };
+    }
+
+    async function verifyGitHubOwner(token, owner, repo) {
+      const res = await fetch(`https://api.github.com/repos/${owner}/${repo}`, {
+        headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" },
+        cache: "no-store"
+      });
+      if (!res.ok) throw new Error(`Accès GitHub refusé (${res.status}). Vérifie le token et le dépôt ${owner}/${repo}.`);
+      const data = await res.json();
+      if (!data.permissions || !data.permissions.push) {
+        throw new Error("Ce token n'a pas le droit d'écriture sur ce dépôt.");
+      }
+      return { defaultBranch: data.default_branch || "main" };
+    }
+
+    // Commit plusieurs fichiers (ex: 30 images + data/catalogue.json) en UN SEUL commit GitHub
+    async function commitFilesToGitHub(filesArray, message) {
+      const { githubOwner: owner, githubRepo: repo, branch } = ownerSession;
+      const base = `https://api.github.com/repos/${owner}/${repo}`;
+
+      // 1. Récupérer le dernier commit de la branche
+      const refRes = await fetch(`${base}/git/ref/heads/${branch}`, { headers: ghHeaders(), cache: "no-store" });
+      if (!refRes.ok) throw new Error(`Branche introuvable (${refRes.status})`);
+      const latestCommitSha = (await refRes.json()).object.sha;
+
+      // 2. Récupérer l'arbre (tree) de ce commit
+      const commitRes = await fetch(`${base}/git/commits/${latestCommitSha}`, { headers: ghHeaders(), cache: "no-store" });
+      if (!commitRes.ok) throw new Error(`Lecture commit échouée (${commitRes.status})`);
+      const baseTreeSha = (await commitRes.json()).tree.sha;
+
+      // 3. Créer les blobs pour chaque fichier
+      const treeEntries = [];
+      for (const f of filesArray) {
+        const blobRes = await fetch(`${base}/git/blobs`, {
+          method: "POST",
+          headers: ghHeaders(),
+          body: JSON.stringify({ content: f.base64, encoding: "base64" })
+        });
+        if (!blobRes.ok) throw new Error(`Envoi fichier ${f.path} échoué (${blobRes.status})`);
+        const blob = await blobRes.json();
+        treeEntries.push({ path: f.path, mode: "100644", type: "blob", sha: blob.sha });
+      }
+
+      // 4. Créer le nouvel arbre
+      const treeRes = await fetch(`${base}/git/trees`, {
+        method: "POST",
+        headers: ghHeaders(),
+        body: JSON.stringify({ base_tree: baseTreeSha, tree: treeEntries })
+      });
+      if (!treeRes.ok) throw new Error(`Création tree échouée (${treeRes.status})`);
+      const newTreeSha = (await treeRes.json()).sha;
+
+      // 5. Créer le commit
+      const newCommitRes = await fetch(`${base}/git/commits`, {
+        method: "POST",
+        headers: ghHeaders(),
+        body: JSON.stringify({ message, tree: newTreeSha, parents: [latestCommitSha] })
+      });
+      if (!newCommitRes.ok) throw new Error(`Création commit échouée (${newCommitRes.status})`);
+      const newCommitSha = (await newCommitRes.json()).sha;
+
+      // 6. Mettre à jour la branche
+      const patchRes = await fetch(`${base}/git/refs/heads/${branch}`, {
+        method: "PATCH",
+        headers: ghHeaders(),
+        body: JSON.stringify({ sha: newCommitSha })
+      });
+      if (!patchRes.ok) throw new Error(`Mise à jour branche échouée (${patchRes.status})`);
+    }
+
+    async function saveCatalogueToGitHub(extraImageFiles = [], commitMsg = "Mise a jour catalogue") {
+      const jsonStr = JSON.stringify(catalogue, null, 2);
+      const files = [
+        ...extraImageFiles,
+        { path: "data/catalogue.json", base64: utf8ToBase64(jsonStr) }
+      ];
+      await commitFilesToGitHub(files, commitMsg);
+    }
+
+    // ================= 3. CHARGEMENT DU CATALOGUE =================
+    async function loadCatalogue() {
+      try {
+        let data = null;
+        if (ownerSession && ownerSession.githubToken) {
+          // Lecture directe instantanée depuis l'API GitHub pour le propriétaire
+          const { githubOwner: o, githubRepo: r, branch } = ownerSession;
+          const res = await fetch(`https://api.github.com/repos/${o}/${r}/contents/data/catalogue.json?ref=${branch}`, {
+            headers: { Authorization: `Bearer ${ownerSession.githubToken}`, Accept: "application/vnd.github.raw+json" },
+            cache: "no-store"
+          });
+          if (res.ok) data = await res.json();
+        }
+        if (!data) {
+          // Lecture publique ultra-rapide pour les clients (aucune connexion)
+          const res = await fetch(`./data/catalogue.json?t=${Date.now()}`, { cache: "no-store" });
+          if (res.ok) data = await res.json();
+        }
+        if (data) {
+          catalogue = {
+            shopName: data.shopName || "Catalogue Dépôt",
+            whatsapp: data.whatsapp || "",
+            products: Array.isArray(data.products) ? data.products : [],
+            promos: Array.isArray(data.promos) ? data.promos : []
+          };
+        }
+      } catch (e) {
+        console.warn("Chargement catalogue:", e);
+      }
+      $("shop-title").textContent = catalogue.shopName;
+      document.title = catalogue.shopName;
+      renderProducts();
+    }
+
+    function resolveImageSrc(imgPath) {
+      if (!imgPath) return "./icon-192.png";
+      if (localImagePreviewMap[imgPath]) return localImagePreviewMap[imgPath];
+      return imgPath;
+    }
+
+    window.handleImgFallback = function(imgEl, originalPath) {
+      if (imgEl.dataset.fallbackDone) return;
+      imgEl.dataset.fallbackDone = "1";
+      const o = ownerSession?.githubOwner || detected.owner;
+      const r = ownerSession?.githubRepo || detected.repo;
+      const b = ownerSession?.branch || "main";
+      const clean = originalPath.replace(/^\.\//, "");
+      imgEl.src = `https://raw.githubusercontent.com/${o}/${r}/${b}/${clean}?t=${Date.now()}`;
+    };
+
+    // ================= 4. SESSION PROPRIÉTAIRE =================
+    function applyOwnerUI() {
+      if (ownerSession && ownerSession.githubToken) {
+        document.body.classList.add("is-admin");
+      } else {
+        document.body.classList.remove("is-admin");
+      }
+      renderProducts();
+    }
+
+    $("open-login-btn").onclick = () => $("login-modal").showModal();
+    if (location.hash === "#admin" && !ownerSession) $("login-modal").showModal();
+
+    $("login-form").onsubmit = async (e) => {
+      e.preventDefault();
+      $("login-error").textContent = "";
+      const btn = $("btn-login-submit");
+      btn.disabled = true;
+      btn.textContent = "Vérification...";
+      try {
+        const token = $("login-gh-token").value.trim();
+        const geminiKey = $("login-gemini-key").value.trim();
+        const { defaultBranch } = await verifyGitHubOwner(token, detected.owner, detected.repo);
+
+        ownerSession = {
+          githubToken: token,
+          githubOwner: detected.owner,
+          githubRepo: detected.repo,
+          branch: defaultBranch,
+          geminiApiKey: geminiKey,
+          textModel: "gemini-2.5-flash",
+          imageModel: "gemini-2.5-flash-image"
+        };
+        localStorage.setItem(STORAGE_OWNER_KEY, JSON.stringify(ownerSession));
+        $("login-modal").close();
+        $("login-form").reset();
+        applyOwnerUI();
+        await loadCatalogue();
+        showToast("Connecté en mode propriétaire !");
+      } catch (err) {
+        $("login-error").textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Connexion";
+      }
+    };
+
+    $("btn-logout").onclick = () => {
+      if (confirm("Déconnecter le compte propriétaire de cet appareil ?")) {
+        ownerSession = null;
+        localStorage.removeItem(STORAGE_OWNER_KEY);
+        applyOwnerUI();
+        showToast("Déconnecté.");
+      }
+    };
+
+    $("btn-settings").onclick = () => {
+      $("set-shop-name").value = catalogue.shopName || "Catalogue Dépôt";
+      $("set-whatsapp").value = catalogue.whatsapp || "";
+      $("set-gemini-key").value = ownerSession.geminiApiKey || "";
+      $("set-text-model").value = ownerSession.textModel || "gemini-2.5-flash";
+      $("set-image-model").value = ownerSession.imageModel || "gemini-2.5-flash-image";
+      $("set-gh-owner").value = ownerSession.githubOwner || detected.owner;
+      $("set-gh-repo").value = ownerSession.githubRepo || detected.repo;
+      $("settings-modal").showModal();
+    };
+
+    $("settings-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = $("btn-save-settings");
+      btn.disabled = true;
+      btn.textContent = "Sauvegarde...";
+      try {
+        ownerSession.geminiApiKey = $("set-gemini-key").value.trim();
+        ownerSession.textModel = $("set-text-model").value.trim();
+        ownerSession.imageModel = $("set-image-model").value.trim();
+        ownerSession.githubOwner = $("set-gh-owner").value.trim();
+        ownerSession.githubRepo = $("set-gh-repo").value.trim();
+        localStorage.setItem(STORAGE_OWNER_KEY, JSON.stringify(ownerSession));
+
+        const newShop = $("set-shop-name").value.trim() || "Catalogue Dépôt";
+        const newWa = $("set-whatsapp").value.replace(/\D/g, "");
+        if (newShop !== catalogue.shopName || newWa !== catalogue.whatsapp) {
+          catalogue.shopName = newShop;
+          catalogue.whatsapp = newWa;
+          await saveCatalogueToGitHub([], "Mise a jour parametres boutique");
+          $("shop-title").textContent = catalogue.shopName;
+          document.title = catalogue.shopName;
+        }
+        $("settings-modal").close();
+        showToast("Paramètres enregistrés !");
+      } catch (err) {
+        alert("Erreur : " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Enregistrer";
+      }
+    };
+
+    // ================= 5. AFFICHAGE CATALOGUE =================
+    function renderCategories() {
+      $("category-tabs").innerHTML = CATEGORIES.map((c) =>
+        `<button class="tab ${c === activeCategory ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`
+      ).join("");
+      $("category-tabs").querySelectorAll(".tab").forEach((b) => {
+        b.onclick = () => { activeCategory = b.dataset.cat; renderCategories(); renderProducts(); };
+      });
+    }
+
+    $("search-input").oninput = (e) => { searchTerm = e.target.value.trim().toLowerCase(); renderProducts(); };
+
+    function renderProducts() {
+      const filtered = catalogue.products.filter((p) => {
+        const matchCat = activeCategory === "Tout" || p.categorie === activeCategory;
+        const text = `${p.nom || ""} ${p.marque || ""} ${p.format || ""}`.toLowerCase();
+        return matchCat && (!searchTerm || text.includes(searchTerm));
+      });
+
+      $("product-count").textContent = `${filtered.length} produit(s)`;
+      $("empty-state").style.display = filtered.length ? "none" : "block";
+
+      $("product-grid").innerHTML = filtered.map((p) => {
+        const src = resolveImageSrc(p.image);
+        return `
+        <article class="card">
+          <div class="card-img-wrap">
+            <span class="stock-badge ${Number(p.stock) <= 0 ? "out" : ""}">
+              ${Number(p.stock) <= 0 ? "Rupture" : "En stock"}
+            </span>
+            <img src="${esc(src)}" alt="${esc(p.nom)}" loading="lazy" onerror="handleImgFallback(this, '${esc(p.image || "")}')" />
+          </div>
+          <div class="card-body">
+            <div class="card-meta">${esc(p.marque || p.categorie || "Grossiste")}</div>
+            <div class="card-title">${esc(p.nom)}</div>
+            <div class="card-format">${esc(p.format || "")}</div>
+            <div class="card-price">${Number(p.prix || 0).toFixed(2)} DH</div>
+            <button class="btn btn-add" data-add="${esc(p.id)}" ${Number(p.stock) <= 0 ? "disabled" : ""}>
+              Ajouter au panier
+            </button>
+            <div class="card-admin-actions admin-only">
+              <button class="btn-sec" data-edit="${esc(p.id)}">Modifier</button>
+              <button class="btn-danger" data-del="${esc(p.id)}">Suppr.</button>
+            </div>
+          </div>
+        </article>`;
+      }).join("");
+
+      $("product-grid").querySelectorAll("[data-add]").forEach((b) => (b.onclick = () => addToCart(b.dataset.add)));
+      $("product-grid").querySelectorAll("[data-edit]").forEach((b) => (b.onclick = () => openProductModal(b.dataset.edit)));
+      $("product-grid").querySelectorAll("[data-del]").forEach((b) => (b.onclick = () => deleteProduct(b.dataset.del)));
+    }
+
+    // ================= 6. ÉDITION DIRECTE PRODUIT =================
+    $("btn-add-manual").onclick = () => openProductModal(null);
+
+    function openProductModal(id) {
+      if (!ownerSession) return;
+      const p = id ? catalogue.products.find((x) => x.id === id) : null;
+      $("product-modal-title").textContent = p ? "Modifier le produit" : "Nouveau produit";
+      $("prod-id").value = p?.id || "";
+      $("prod-nom").value = p?.nom || "";
+      $("prod-marque").value = p?.marque || "";
+      $("prod-categorie").value = p?.categorie || "Confiserie";
+      $("prod-format").value = p?.format || "";
+      $("prod-prix").value = p?.prix ?? "";
+      $("prod-stock").value = p?.stock ?? 10;
+      modalExistingImagePath = p?.image || "";
+      modalImageBase64WebP = null;
+      modalRawFile = null;
+      $("prod-photo-preview").src = resolveImageSrc(modalExistingImagePath);
+      $("prod-photo-file").value = "";
+      $("prod-ai-status").textContent = "";
+      $("product-modal").showModal();
+    }
+
+    $("prod-photo-file").onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      modalRawFile = file;
+      const dataUrl = await fileToCompressedWebP(file, 800, 0.84);
+      modalImageBase64WebP = dataUrl;
+      $("prod-photo-preview").src = dataUrl;
+    };
+
+    $("btn-ai-single").onclick = async () => {
+      if (!ownerSession?.geminiApiKey) {
+        $("settings-modal").showModal();
+        showToast("Ajoute d'abord ta clé API Gemini.");
+        return;
+      }
+      if (!modalRawFile) {
+        $("prod-ai-status").textContent = "Choisis d'abord une photo.";
+        return;
+      }
+      $("btn-ai-single").disabled = true;
+      $("prod-ai-status").textContent = "Traitement Gemini en cours...";
+      try {
+        const res = await processOneWithGemini(modalRawFile);
+        modalImageBase64WebP = res.imageDataUrl;
+        $("prod-photo-preview").src = res.imageDataUrl;
+        if (!$("prod-nom").value && res.nom) $("prod-nom").value = res.nom;
+        if (!$("prod-marque").value && res.marque) $("prod-marque").value = res.marque;
+        if (!$("prod-format").value && res.format) $("prod-format").value = res.format;
+        if (CATEGORIES.includes(res.categorie)) $("prod-categorie").value = res.categorie;
+        $("prod-ai-status").textContent = "Image fond blanc et infos prêtes !";
+      } catch (err) {
+        $("prod-ai-status").textContent = `Erreur : ${err.message}`;
+      } finally {
+        $("btn-ai-single").disabled = false;
+      }
+    };
+
+    $("product-form").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!ownerSession) return;
+      const btn = $("btn-save-prod");
+      btn.disabled = true;
+      btn.textContent = "Enregistrement...";
+      try {
+        const id = $("prod-id").value || `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        let imgPath = modalExistingImagePath;
+        const extraFiles = [];
+
+        if (modalImageBase64WebP) {
+          const ext = modalImageBase64WebP.startsWith("data:image/webp") ? "webp" : "jpg";
+          const relPath = `data/images/${id}.${ext}`;
+          imgPath = `./${relPath}`;
+          extraFiles.push({ path: relPath, base64: modalImageBase64WebP.split(",")[1] });
+          localImagePreviewMap[imgPath] = modalImageBase64WebP;
+        }
+
+        const entry = {
+          id,
+          nom: $("prod-nom").value.trim(),
+          marque: $("prod-marque").value.trim(),
+          categorie: $("prod-categorie").value,
+          format: $("prod-format").value.trim(),
+          prix: Number($("prod-prix").value),
+          stock: Number($("prod-stock").value || 0),
+          image: imgPath,
+          updatedAt: Date.now()
+        };
+
+        const idx = catalogue.products.findIndex((x) => x.id === id);
+        if (idx >= 0) catalogue.products[idx] = entry;
+        else catalogue.products.unshift(entry);
+
+        await saveCatalogueToGitHub(extraFiles, `Produit: ${entry.nom}`);
+        renderProducts();
+        $("product-modal").close();
+        showToast("Produit enregistré en ligne !");
+      } catch (err) {
+        alert("Erreur d'enregistrement : " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Enregistrer sur le site";
+      }
+    };
+
+    async function deleteProduct(id) {
+      if (!ownerSession) return;
+      if (!confirm("Supprimer ce produit du catalogue ?")) return;
+      try {
+        catalogue.products = catalogue.products.filter((x) => x.id !== id);
+        await saveCatalogueToGitHub([], `Suppression produit ${id}`);
+        renderProducts();
+        showToast("Produit supprimé.");
+      } catch (err) {
+        alert("Erreur : " + err.message);
+      }
+    }
+
+    // ================= 7. STUDIO IA GEMINI (IMPORT EN LOT) =================
+    $("btn-batch-ai").onclick = () => {
+      if (!ownerSession?.geminiApiKey) {
+        $("settings-modal").showModal();
+        showToast("Entre d'abord ta clé API Gemini dans Paramètres.");
+        return;
+      }
+      $("batch-modal").showModal();
+    };
+
+    async function fileToJpegBase64(file, maxSize = 1024) {
+      const bmp = await createImageBitmap(file);
+      const scale = Math.min(1, maxSize / Math.max(bmp.width, bmp.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(bmp.width * scale);
+      c.height = Math.round(bmp.height * scale);
+      c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+      bmp.close();
+      return { base64: c.toDataURL("image/jpeg", 0.9).split(",")[1], mimeType: "image/jpeg" };
+    }
+
+    async function dataUrlToCompressedWebP(dataUrl, maxSize = 800, quality = 0.82) {
+      const img = new Image();
+      img.src = dataUrl;
+      await img.decode();
+      const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      const webp = c.toDataURL("image/webp", quality);
+      return webp.startsWith("data:image/webp") ? webp : c.toDataURL("image/jpeg", quality);
+    }
+
+    async function fileToCompressedWebP(file, maxSize = 800, quality = 0.82) {
+      const url = URL.createObjectURL(file);
+      try { return await dataUrlToCompressedWebP(url, maxSize, quality); }
+      finally { URL.revokeObjectURL(url); }
+    }
+
+    async function fetchWithRetry(url, options, retries = 2) {
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        const res = await fetch(url, options);
+        if (res.status !== 429 || attempt === retries) return res;
+        await new Promise((r) => setTimeout(r, 3000 * (attempt + 1)));
+      }
+    }
+
+    async function processOneWithGemini(file) {
+      const { base64, mimeType } = await fileToJpegBase64(file, 1024);
+      const key = ownerSession.geminiApiKey;
+
+      const textReq = fetchWithRetry(`${API_GEMINI}/${ownerSession.textModel}:generateContent?key=${key}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: `Analyse cette photo de produit vendu en gros. Retourne UNIQUEMENT un JSON avec :
+"nom" (nom commercial court en français), "marque" (ou ""), "categorie" ("Confiserie", "Cadeaux", "Boissons", "Épicerie" ou "Autre"), "format" (poids/pièces ou ""), "a_verifier" (true si flou/incertain sinon false).` },
+              { inlineData: { mimeType, data: base64 } }
+            ]
+          }],
+          generationConfig: { responseMimeType: "application/json" }
+        })
+      });
+
+      const imgReq = fetchWithRetry(`${API_GEMINI}/${ownerSession.imageModel}:generateContent?key=${key}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: `Retouche cette photo de produit pour un catalogue grossiste :
+- Retire complètement l'arrière-plan et place le produit sur un fond blanc pur (#FFFFFF).
+- Centre et recadre proprement le produit avec une petite marge blanche uniforme.
+- Améliore la netteté et l'éclairage façon studio sans déformer les logos ni les textes de l'emballage.` },
+              { inlineData: { mimeType, data: base64 } }
+            ]
+          }],
+          generationConfig: { responseModalities: ["TEXT", "IMAGE"] }
+        })
+      });
+
+      const [textRes, imgRes] = await Promise.all([textReq, imgReq]);
+      if (!textRes.ok) throw new Error(`API texte (${textRes.status})`);
+      if (!imgRes.ok) throw new Error(`API image (${imgRes.status})`);
+
+      const textJson = await textRes.json();
+      const rawText = (textJson.candidates?.[0]?.content?.parts?.[0]?.text || "{}")
+        .replace(/^```json\s*|\s*```$/g, "").trim();
+      const info = JSON.parse(rawText);
+
+      const imgJson = await imgRes.json();
+      const parts = imgJson.candidates?.[0]?.content?.parts || [];
+      const imgPart = parts.find((p) => p.inlineData || p.inline_data);
+      const inline = imgPart?.inlineData || imgPart?.inline_data;
+      if (!inline) throw new Error("Aucune image retournée");
+
+      const rawDataUrl = `data:${inline.mimeType || inline.mime_type};base64,${inline.data}`;
+      const compressedWebP = await dataUrlToCompressedWebP(rawDataUrl, 800, 0.82);
+
+      return {
+        nom: info.nom || file.name.replace(/\.[^.]+$/, ""),
+        marque: info.marque || "",
+        categorie: CATEGORIES.includes(info.categorie) ? info.categorie : "Autre",
+        format: info.format || "",
+        a_verifier: Boolean(info.a_verifier),
+        prix: "",
+        stock: 10,
+        imageDataUrl: compressedWebP
+      };
+    }
+
+    $("btn-start-batch").onclick = async () => {
+      const files = Array.from($("batch-files").files || []);
+      if (!files.length) return;
+      $("btn-start-batch").disabled = true;
+      $("btn-publish-batch").disabled = true;
+      $("batch-progress-wrap").style.display = "flex";
+      batchDrafts = [];
+      renderBatchDrafts();
+
+      for (let i = 0; i < files.length; i++) {
+        $("batch-progress-text").textContent = `Traitement ${i + 1}/${files.length} : ${files[i].name}...`;
+        try {
+          const item = await processOneWithGemini(files[i]);
+          batchDrafts.push({ ...item, file: files[i], status: "ok" });
+        } catch (err) {
+          batchDrafts.push({
+            file: files[i], status: "error", error: err.message,
+            nom: files[i].name.replace(/\.[^.]+$/, ""), marque: "", categorie: "Autre", format: "", prix: "", stock: 10,
+            imageDataUrl: await fileToCompressedWebP(files[i], 600, 0.75)
+          });
+        }
+        $("batch-progress-bar").style.width = `${Math.round(((i + 1) / files.length) * 100)}%`;
+        renderBatchDrafts();
+        if (i < files.length - 1) await new Promise((r) => setTimeout(r, 1500));
+      }
+
+      $("batch-progress-text").textContent = `Terminé (${files.length} photos). Vérifie les noms, saisis les prix puis publie.`;
+      $("btn-start-batch").disabled = false;
+      $("btn-publish-batch").disabled = batchDrafts.length === 0;
+    };
+
+    function renderBatchDrafts() {
+      $("batch-drafts").innerHTML = batchDrafts.map((d, idx) => `
+        <div class="draft-card ${d.a_verifier || d.status === "error" ? "warn" : ""}" data-idx="${idx}">
+          <img src="${esc(d.imageDataUrl)}" alt="" />
+          ${d.status === "error" ? `<span class="error-text">${esc(d.error)}</span>` : ""}
+          ${d.a_verifier ? `<span class="small-note" style="color:#b45309;">⚠ Nom à vérifier</span>` : ""}
+          <input value="${esc(d.nom)}" placeholder="Nom du produit" data-field="nom" />
+          <div class="row-2">
+            <input value="${esc(d.marque)}" placeholder="Marque" data-field="marque" />
+            <input value="${esc(d.format)}" placeholder="Format" data-field="format" />
+          </div>
+          <div class="row-2">
+            <input type="number" step="0.01" value="${esc(d.prix)}" placeholder="Prix (DH)" data-field="prix" />
+            <input type="number" value="${esc(d.stock)}" placeholder="Stock" data-field="stock" />
+          </div>
+          <select data-field="categorie">
+            ${CATEGORIES.filter((c) => c !== "Tout").map((c) => `<option ${d.categorie === c ? "selected" : ""}>${c}</option>`).join("")}
+          </select>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-sec" style="flex:1; padding:6px; font-size:12px;" data-regen="${idx}">↻ Régénérer</button>
+            <button type="button" class="btn btn-danger" style="padding:6px 10px; font-size:12px;" data-remove="${idx}">✕</button>
+          </div>
+        </div>
+      `).join("");
+
+      $("batch-drafts").querySelectorAll(".draft-card").forEach((card) => {
+        const idx = Number(card.dataset.idx);
+        card.querySelectorAll("[data-field]").forEach((el) => {
+          el.oninput = () => { batchDrafts[idx][el.dataset.field] = el.value; };
+        });
+      });
+
+      $("batch-drafts").querySelectorAll("[data-remove]").forEach((b) => {
+        b.onclick = () => {
+          batchDrafts.splice(Number(b.dataset.remove), 1);
+          renderBatchDrafts();
+          $("btn-publish-batch").disabled = batchDrafts.length === 0;
+        };
+      });
+
+      $("batch-drafts").querySelectorAll("[data-regen]").forEach((b) => {
+        b.onclick = async () => {
+          const idx = Number(b.dataset.regen);
+          b.disabled = true;
+          b.textContent = "...";
+          try {
+            const refreshed = await processOneWithGemini(batchDrafts[idx].file);
+            batchDrafts[idx] = { ...refreshed, prix: batchDrafts[idx].prix, stock: batchDrafts[idx].stock, file: batchDrafts[idx].file, status: "ok" };
+          } catch (err) {
+            batchDrafts[idx].status = "error";
+            batchDrafts[idx].error = err.message;
+          }
+          renderBatchDrafts();
+        };
+      });
+    }
+
+    $("btn-publish-batch").onclick = async () => {
+      if (!ownerSession || !batchDrafts.length) return;
+      const btn = $("btn-publish-batch");
+      btn.disabled = true;
+      btn.textContent = "Publication sur GitHub...";
+      try {
+        const extraFiles = [];
+        const now = Date.now();
+
+        batchDrafts.forEach((d, idx) => {
+          const id = `p_${now}_${idx}`;
+          const ext = d.imageDataUrl.startsWith("data:image/webp") ? "webp" : "jpg";
+          const relPath = `data/images/${id}.${ext}`;
+          const imgUrl = `./${relPath}`;
+          extraFiles.push({ path: relPath, base64: d.imageDataUrl.split(",")[1] });
+          localImagePreviewMap[imgUrl] = d.imageDataUrl;
+
+          catalogue.products.unshift({
+            id,
+            nom: (d.nom || "").trim() || "Produit sans nom",
+            marque: (d.marque || "").trim(),
+            categorie: d.categorie || "Autre",
+            format: (d.format || "").trim(),
+            prix: Number(d.prix || 0),
+            stock: Number(d.stock || 0),
+            image: imgUrl,
+            updatedAt: now + idx
+          });
+        });
+
+        await saveCatalogueToGitHub(extraFiles, `Import IA: ${batchDrafts.length} produit(s)`);
+        batchDrafts = [];
+        $("batch-drafts").innerHTML = "";
+        $("batch-files").value = "";
+        $("batch-modal").close();
+        renderProducts();
+        showToast("Produits publiés ! En ligne pour tous dans ~30s.");
+      } catch (err) {
+        alert("Erreur de publication : " + err.message);
+      } finally {
+        btn.textContent = "Publier tout sur le site";
+        btn.disabled = false;
+      }
+    };
+
+    // ================= 8. CODES DE RÉDUCTION NÉGOCIÉS =================
+    $("btn-promos").onclick = () => { renderPromosList(); $("promos-modal").showModal(); };
+
+    function renderPromosList() {
+      $("promos-list").innerHTML = catalogue.promos.map((p, idx) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px; border:1px solid var(--border); border-radius:8px;">
+          <strong>${esc(p.code)}</strong>
+          <span>-${p.value} ${p.type === "percent" ? "%" : "DH"}</span>
+          <button class="btn btn-danger" style="padding:4px 8px; font-size:12px;" data-del-promo="${idx}">Suppr.</button>
+        </div>
+      `).join("") || `<p class="small-note">Aucun code actif.</p>`;
+
+      $("promos-list").querySelectorAll("[data-del-promo]").forEach((b) => {
+        b.onclick = async () => {
+          catalogue.promos.splice(Number(b.dataset.delPromo), 1);
+          await saveCatalogueToGitHub([], "Suppression code promo");
+          renderPromosList();
+          showToast("Code supprimé.");
+        };
+      });
+    }
+
+    $("promo-create-form").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!ownerSession) return;
+      const code = $("new-promo-code").value.trim().toUpperCase();
+      if (!code) return;
+      catalogue.promos = catalogue.promos.filter((x) => x.code !== code);
+      catalogue.promos.push({
+        code,
+        type: $("new-promo-type").value,
+        value: Number($("new-promo-val").value)
+      });
+      await saveCatalogueToGitHub([], `Ajout code promo ${code}`);
+      $("promo-create-form").reset();
+      renderPromosList();
+      showToast(`Code ${code} enregistré !`);
+    };
+
+    // ================= 9. PANIER & WHATSAPP =================
+    function saveCart() {
+      localStorage.setItem(STORAGE_CART_KEY, JSON.stringify(cart));
+      $("cart-count").textContent = cart.reduce((sum, i) => sum + i.qty, 0);
+    }
+
+    function addToCart(id) {
+      const found = cart.find((i) => i.id === id);
+      if (found) found.qty++;
+      else cart.push({ id, qty: 1 });
+      saveCart();
+      showToast("Ajouté au panier");
+    }
+
+    $("cart-fab").onclick = () => { renderCart(); $("cart-modal").showModal(); };
+    $("btn-clear-cart").onclick = () => { cart = []; appliedPromo = null; saveCart(); renderCart(); };
+
+    $("btn-apply-promo").onclick = () => {
+      const code = $("promo-input").value.trim().toUpperCase();
+      const found = catalogue.promos.find((p) => p.code === code);
+      if (!found) {
+        appliedPromo = null;
+        $("promo-msg").textContent = "Code invalide.";
+      } else {
+        appliedPromo = found;
+        $("promo-msg").textContent = `Code ${code} appliqué !`;
+      }
+      renderCart();
+    };
+
+    function renderCart() {
+      let subtotal = 0;
+      const lines = cart.map((item) => {
+        const p = catalogue.products.find((x) => x.id === item.id);
+        if (!p) return "";
+        subtotal += Number(p.prix || 0) * item.qty;
+        return `<div class="cart-row">
+          <img src="${esc(resolveImageSrc(p.image))}" alt="" />
+          <div>
+            <strong>${esc(p.nom)}</strong>
+            <div class="small-note">${Number(p.prix).toFixed(2)} DH ${p.format ? "• " + esc(p.format) : ""}</div>
+          </div>
+          <div class="qty-ctrl">
+            <button data-q="-1" data-id="${esc(p.id)}">-</button>
+            <span>${item.qty}</span>
+            <button data-q="1" data-id="${esc(p.id)}">+</button>
+          </div>
+        </div>`;
+      }).join("");
+
+      $("cart-items").innerHTML = lines || `<p class="small-note">Votre panier est vide.</p>`;
+      $("cart-items").querySelectorAll("[data-q]").forEach((b) => {
+        b.onclick = () => {
+          const item = cart.find((i) => i.id === b.dataset.id);
+          if (!item) return;
+          item.qty += Number(b.dataset.q);
+          if (item.qty <= 0) cart = cart.filter((i) => i.id !== b.dataset.id);
+          saveCart();
+          renderCart();
+        };
+      });
+
+      let discount = 0;
+      if (appliedPromo) {
+        discount = appliedPromo.type === "percent"
+          ? subtotal * (appliedPromo.value / 100)
+          : appliedPromo.value;
+        discount = Math.min(subtotal, discount);
+      }
+
+      $("cart-subtotal").textContent = `${subtotal.toFixed(2)} DH`;
+      $("cart-discount-row").style.display = discount > 0 ? "flex" : "none";
+      $("cart-discount").textContent = `-${discount.toFixed(2)} DH`;
+      $("cart-total").textContent = `${Math.max(0, subtotal - discount).toFixed(2)} DH`;
+    }
+
+    $("btn-whatsapp").onclick = () => {
+      if (!cart.length) return;
+      let subtotal = 0;
+      const lignes = cart.map((i) => {
+        const p = catalogue.products.find((x) => x.id === i.id);
+        if (!p) return null;
+        const totalLigne = Number(p.prix || 0) * i.qty;
+        subtotal += totalLigne;
+        return `- ${i.qty}x ${p.nom}${p.format ? " (" + p.format + ")" : ""} : ${totalLigne.toFixed(2)} DH`;
+      }).filter(Boolean);
+
+      let discount = 0;
+      if (appliedPromo) {
+        discount = appliedPromo.type === "percent" ? subtotal * (appliedPromo.value / 100) : appliedPromo.value;
+        discount = Math.min(subtotal, discount);
+      }
+
+      const msg = [
+        `Bonjour, voici ma commande (${catalogue.shopName}) :`,
+        "",
+        ...lignes,
+        "",
+        appliedPromo ? `Code promo (${appliedPromo.code}) : -${discount.toFixed(2)} DH` : null,
+        `Total estimé : ${Math.max(0, subtotal - discount).toFixed(2)} DH`
+      ].filter((x) => x !== null).join("\n");
+
+      const waNum = (catalogue.whatsapp || "").replace(/\D/g, "");
+      const url = waNum
+        ? `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank");
+    };
+
+    // ================= 10. PWA & AUTO-NETTOYAGE CACHE =================
+    const APP_VERSION = "2026-12-29-v3";
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").then((r) => r.update()).catch(() => {});
+    }
+    if (localStorage.getItem("catalogue_app_ver") !== APP_VERSION) {
+      localStorage.setItem("catalogue_app_ver", APP_VERSION);
+      if ("caches" in window) {
+        caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k))));
+      }
+    }
+
+    renderCategories();
+    saveCart();
+    applyOwnerUI();
+    loadCatalogue();
+  </script>
+</body>
+</html>
