@@ -776,7 +776,10 @@
     function getActiveVariant(p) {
       const variants = Array.isArray(p.variants) ? p.variants : [];
       if (!variants.length) return null;
-      const idx = Math.min(selectedVariantIdx[p.id] || 0, variants.length - 1);
+      if (p.showGroupPhotoFirst && selectedVariantIdx[p.id] === undefined) {
+        return { idx: -1, variant: null };
+      }
+      const idx = Math.min(selectedVariantIdx[p.id] ?? 0, variants.length - 1);
       return { idx, variant: variants[idx] };
     }
 
@@ -804,7 +807,7 @@
             <span class="stock-badge ${Number(p.stock) <= 0 ? "out" : ""}">
               ${Number(p.stock) <= 0 ? "Rupture" : "En stock"}
             </span>
-            ${hasVariants ? `<span class="variant-badge">${esc(activeVar.variant.name)}</span>` : ""}
+            ${activeVar?.variant ? `<span class="variant-badge">${esc(activeVar.variant.name)}</span>` : ""}
             <img src="${esc(src)}" alt="${esc(p.nom)}" loading="lazy" onerror="handleImgFallback(this, '${esc(imgPath || "")}')" />
           </div>
           <div class="card-body">
@@ -824,9 +827,7 @@
                 </div>
               </div>
             ` : ""}
-            <div class="card-price ${priceVal <= 0 ? "muted" : ""}">
-              ${priceVal > 0 ? `${priceVal.toFixed(2)} DH` : "Prix sur demande"}
-            </div>
+            <!-- Prix masqué sur le catalogue -->
             <button class="btn btn-add" data-add="${esc(p.id)}" ${Number(p.stock) <= 0 ? "disabled" : ""}>
               Ajouter au panier
             </button>
@@ -840,7 +841,14 @@
 
       $("product-grid").querySelectorAll("[data-pick-prod]").forEach((b) => {
         b.onclick = () => {
-          selectedVariantIdx[b.dataset.pickProd] = Number(b.dataset.pickIdx);
+          const pid = b.dataset.pickProd;
+          const idx = Number(b.dataset.pickIdx);
+          const prod = catalogue.products.find((x) => x.id === pid);
+          if (prod?.showGroupPhotoFirst && selectedVariantIdx[pid] === idx) {
+            delete selectedVariantIdx[pid];
+          } else {
+            selectedVariantIdx[pid] = idx;
+          }
           renderProducts();
         };
       });
@@ -1325,6 +1333,10 @@
       const p = catalogue.products.find((x) => x.id === id);
       if (!p) return;
       const activeVar = getActiveVariant(p);
+      if (Array.isArray(p.variants) && p.variants.length > 0 && !activeVar?.variant) {
+        showToast("Choisis d'abord un format ou une saveur sur la carte.");
+        return;
+      }
       const variantName = activeVar?.variant?.name || "";
       const key = `${id}::${variantName}`;
       const found = cart.find((i) => i.key === key);
@@ -1372,7 +1384,7 @@
           <img src="${esc(resolveImageSrc(image))}" alt="" />
           <div>
             <strong>${esc(p.nom)}${item.variant ? ` — ${esc(item.variant)}` : ""}</strong>
-            <div class="small-note">${prix > 0 ? `${prix.toFixed(2)} DH` : "Prix sur demande"}${p.format ? " • " + esc(p.format) : ""}</div>
+            ${p.format ? `<div class="small-note">${esc(p.format)}</div>` : ""}
           </div>
           <div class="qty-ctrl">
             <button data-q="-1" data-key="${esc(item.key)}">-</button>
@@ -1433,13 +1445,11 @@
         const { p, prix } = info;
         const label = `${p.nom}${i.variant ? " — " + i.variant : ""}${p.format ? " (" + p.format + ")" : ""}`;
         if (prix > 0) {
-          const totalLigne = prix * i.qty;
-          subtotal += totalLigne;
-          return `- ${i.qty}x ${label} : ${totalLigne.toFixed(2)} DH`;
+          subtotal += prix * i.qty;
         } else {
           hasUnpriced = true;
-          return `- ${i.qty}x ${label} : Prix sur demande`;
         }
+        return `- ${i.qty}x ${label}`;
       }).filter(Boolean);
 
       let discount = 0;
@@ -1471,7 +1481,7 @@
     };
 
     // ================= 10. PWA & AUTO-NETTOYAGE CACHE =================
-    const APP_VERSION = "2026-12-29-v7";
+    const APP_VERSION = "2026-12-30-v9";
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").then((r) => r.update()).catch(() => {});
     }

@@ -4,6 +4,241 @@
   "promos": [],
   "products": [
     {
+      "id": "delicia-tomate",
+      "nom": "Delicia — Concentré de Tomate",
+      "marque": "Delicia",
+      "categorie": "Épicerie",
+      "format": "Bocal en verre (4 formats)",
+      "prix": 0,
+      "stock": 20,
+      "showGroupPhotoFirst": true,
+      "image": "./data/images/delicia-tomate-4formats.webp",
+      "variants": [
+        {
+          "name": "200 g",
+          "image": "./data/images/delicia-tomate-200g.webp"
+        },
+        {
+          "name": "370 g",
+          "image": "./data/images/delicia-tomate-370g.webp"
+        },
+        {
+          "name": "720 g",
+          "image": "./data/images/delicia-tomate-720g.webp"
+        },
+        {
+          "name": "1 kg",
+          "image": "./data/images/delicia-tomate-1kg.webp"
+        }
+      ],
+      "updatedAt": 1798650000000
+    },
+    {
+      "id": "delicia-confiture",
+      "nom": "Délicia — Confiture 100 % Naturelle",
+      "marque": "Délicia",
+      "categorie": "Épicerie",
+      "format": "Bocal en verre",
+      "prix": 0,
+      "stock": 20,
+      "showGroupPhotoFirst": true,
+      "image": "./data/images/delicia-confiture-abricot.webp",
+      "variants": [
+        {
+          "name": "Abricot 370 g",
+          "image": "./data/images/delicia-confiture-abricot-370g.webp"
+        },
+        {
+          "name": "Abricot 720 g",
+          "image": "./data/images/delicia-confiture-abricot-720g.webp"
+        },
+        {
+          "name": "Fraise 370 g",
+          "image": "./data/images/delicia-confiture-fraise-370g.webp"
+        },
+        {
+          "name": "Fraise 720 g",
+          "image": "./data/images/delicia-confiture-fraise-720g.webp"
+        }
+      ],
+      "updatedAt": 1798649999000
+    },
+    {
+      "id": "istanbul-confiture",
+      "nom": "Istanbul — Confiture d'Abricots",
+      "marque": "Istanbul",
+      "categorie": "Épicerie",
+      "format": "Allégée en sucre",
+      "prix": 0,
+      "stock": 20,
+      "showGroupPhotoFirst": true,
+      "image": "./data/images/istanbul-confiture-2formats.webp",
+      "variants": [
+        {
+          "name": "350 g",
+          "image": "./data/images/istanbul-confiture-350g.webp"
+        },
+        {
+          "name": "700 g",
+          "image": "./data/images/istanbul-confiture-700g.webp"
+        }
+      ],
+      "updatedAt": 1798649998000
+    },
+    {
+      "id": "andalucia-delices",
+      "nom": "Andalucia Délices — Sucre & Glucose",
+      "marque": "Andalucia",
+      "categorie": "Épicerie",
+      "format": "Seau",
+      "prix": 0,
+      "stock": 20,
+      "showGroupPhotoFirst": true,
+      "image": "./data/images/andalucia-1kg-2kg.webp",
+      "variants": [
+        {
+          "name": "500 g",
+          "image": "./data/images/andalucia-500g.webp"
+        },
+        {
+          "name": "1 kg",
+          "image": "./data/images/andalucia-1kg.webp"
+        },
+        {
+          "name": "2 kg",
+          "image": "./data/images/andalucia-2kg.webp"
+        }
+      ],
+      "updatedAt": 1798649997000
+    },
+    {
+      "id": "fatma-olives",
+      "nom": "Fatma — Olives Vertes Dénoyautées",
+      "marque": "Fatma",
+      "categorie": "Épicerie",
+      "format": "Bocal en verre",
+      "prix": 0,
+      "stock": 20,
+      "showGroupPhotoFirst": true,
+      "image": "./data/images/fatma-olives-2formats.webp",
+      "variants": [
+        {
+          "name": "300 g",
+          "image": "./data/images/fatma-olives-300g.webp"
+        },
+        {
+          "name": "700 g",
+          "image": "./data/images/fatma-olives-700g.webp"
+        }
+      ],
+      "updatedAt": 1798649996000
+    },
+    {
+      "id": "tilila-maquereau",
+      "nom": "Tilila — Morceaux de Maquereau",
+      "marque": "Tilila",
+      "categorie": "Épicerie",
+      "format": "Sauce tomate & épices",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/tilila-maquereau.webp",
+      "variants": [],
+      "updatedAt": 1798649995000
+    },
+    {
+      "id": "mama-mia-thon",
+      "nom": "Mama Mia — Thon Entier",
+      "marque": "Mama Mia",
+      "categorie": "Épicerie",
+      "format": "Sauce tomate • Omega 3",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/mama-mia-thon.webp",
+      "variants": [],
+      "updatedAt": 1798649994000
+    },
+    {
+      "id": "delfi-maquereau",
+      "nom": "Delfi — Filets de Maquereau",
+      "marque": "Delfi",
+      "categorie": "Épicerie",
+      "format": "Omega 3",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/delfi-huile.webp",
+      "variants": [
+        {
+          "name": "Huile végétale",
+          "image": "./data/images/delfi-huile.webp"
+        },
+        {
+          "name": "Sauce tomate",
+          "image": "./data/images/delfi-tomate.webp"
+        }
+      ],
+      "updatedAt": 1798649993000
+    },
+    {
+      "id": "delmonaco-maquereau",
+      "nom": "DELMONACO — Morceaux de Maquereau",
+      "marque": "DELMONACO",
+      "categorie": "Épicerie",
+      "format": "Sauce tomate & piment • Omega 3",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/delmonaco-maquereau.webp",
+      "variants": [],
+      "updatedAt": 1798649992000
+    },
+    {
+      "id": "almohajir-maquereau",
+      "nom": "Almohajir — Filets de Maquereau",
+      "marque": "Almohajir",
+      "categorie": "Épicerie",
+      "format": "Huile végétale • Omega 3",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/almohajir-maquereau.webp",
+      "variants": [],
+      "updatedAt": 1798649991000
+    },
+    {
+      "id": "chalupa-mais",
+      "nom": "Chalupa — Maíz Dulce",
+      "marque": "Chalupa",
+      "categorie": "Épicerie",
+      "format": "Boîte de conserve",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/chalupa-mais.webp",
+      "variants": [],
+      "updatedAt": 1798649990000
+    },
+    {
+      "id": "exotico-mais",
+      "nom": "Exotico — Maïs Doux Spécial Salade",
+      "marque": "Exotico",
+      "categorie": "Épicerie",
+      "format": "Boîte 230 g",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/exotico-mais.webp",
+      "variants": [],
+      "updatedAt": 1798649989000
+    },
+    {
+      "id": "rozetta-champignons",
+      "nom": "Rozetta — Champignons Tranches & Morceaux",
+      "marque": "Rozetta",
+      "categorie": "Épicerie",
+      "format": "Boîte 150 g",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/rozetta-champignons.webp",
+      "variants": [],
+      "updatedAt": 1798649988000
+    },
+    {
       "id": "tete-cake",
       "nom": "TETE — Gâteau Fourré",
       "marque": "TETE",
@@ -34,217 +269,7 @@
           "image": "./data/images/tete-colors.webp"
         }
       ],
-      "updatedAt": 1798574400008
-    },
-    {
-      "id": "kamara-tornado",
-      "nom": "HS Kamara Tornado — Swissroll Cacao",
-      "marque": "HS Kamara",
-      "categorie": "Confiserie",
-      "format": "Boîte présentoir",
-      "prix": 0,
-      "stock": 20,
-      "image": "./data/images/kamara-tornado-cafe.webp",
-      "variants": [
-        {
-          "name": "Café",
-          "image": "./data/images/kamara-tornado-cafe.webp"
-        },
-        {
-          "name": "Noisette",
-          "image": "./data/images/kamara-tornado-noisette.webp"
-        }
-      ],
-      "updatedAt": 1798574400007
-    },
-    {
-      "id": "kamara-express",
-      "nom": "HS Kamara Express — Cake Fourré",
-      "marque": "HS Kamara",
-      "categorie": "Confiserie",
-      "format": "Boîte 24 Packs",
-      "prix": 0,
-      "stock": 20,
-      "image": "./data/images/kamara-express-orange.webp",
-      "variants": [
-        {
-          "name": "Orange",
-          "image": "./data/images/kamara-express-orange.webp"
-        },
-        {
-          "name": "Fraise",
-          "image": "./data/images/kamara-express-fraise.webp"
-        }
-      ],
-      "updatedAt": 1798574400006
-    },
-    {
-      "id": "larch-melt",
-      "nom": "LARCH Melt — Cocoa Cake",
-      "marque": "LARCH",
-      "categorie": "Confiserie",
-      "format": "Boîte 24 Packs",
-      "prix": 0,
-      "stock": 20,
-      "image": "./data/images/larch-melt.webp",
-      "variants": [],
-      "updatedAt": 1798574400005
-    },
-    {
-      "id": "tilila-maquereau",
-      "nom": "Tilila — Morceaux de Maquereau",
-      "marque": "Tilila",
-      "categorie": "Épicerie",
-      "format": "Sauce tomate & épices",
-      "prix": 0,
-      "stock": 20,
-      "image": "./data/images/tilila-maquereau.webp",
-      "variants": [],
-      "updatedAt": 1798574400004
-    },
-    {
-      "id": "mama-mia-thon",
-      "nom": "Mama Mia — Thon Entier",
-      "marque": "Mama Mia",
-      "categorie": "Épicerie",
-      "format": "Sauce tomate • Omega 3",
-      "prix": 0,
-      "stock": 20,
-      "image": "./data/images/mama-mia-thon.webp",
-      "variants": [],
-      "updatedAt": 1798574400003
-    },
-    {
-      "id": "delicia-tomate",
-      "nom": "Delicia — Concentré de Tomate",
-      "marque": "Delicia",
-      "categorie": "Épicerie",
-      "format": "Bocal en verre",
-      "prix": 0,
-      "stock": 20,
-      "image": "./data/images/delicia-tomate.webp",
-      "variants": [
-        {
-          "name": "Petit",
-          "image": "./data/images/delicia-tomate.webp"
-        },
-        {
-          "name": "Moyen",
-          "image": "./data/images/delicia-tomate.webp"
-        },
-        {
-          "name": "Grand",
-          "image": "./data/images/delicia-tomate.webp"
-        },
-        {
-          "name": "Familial",
-          "image": "./data/images/delicia-tomate.webp"
-        }
-      ],
-      "updatedAt": 1798574400002
-    },
-    {
-      "id": "mira-sacs-poubelle",
-      "nom": "MIRA — Sacs Poubelle",
-      "marque": "MIRA",
-      "categorie": "Hygiène & Maison",
-      "format": "Rouleau",
-      "prix": 0,
-      "stock": 20,
-      "image": "./data/images/sacs-poubelle-50l.webp",
-      "variants": [
-        {
-          "name": "50 Litres (20 sacs)",
-          "image": "./data/images/sacs-poubelle-50l.webp"
-        },
-        {
-          "name": "130 Litres (10 sacs)",
-          "image": "./data/images/mira-sacs-130l.webp"
-        }
-      ],
-      "updatedAt": 1798574400001
-    },
-    {
-      "id": "macao-cinta-pika",
-      "nom": "Macao CINTA Pika — Réglisse",
-      "marque": "Macao",
-      "categorie": "Confiserie",
-      "format": "Boîte 200 pcs (1600 g)",
-      "prix": 0,
-      "stock": 20,
-      "image": "./data/images/cinta-pika-cocktail.webp",
-      "variants": [
-        {
-          "name": "Fruity Cocktail",
-          "image": "./data/images/cinta-pika-cocktail.webp"
-        },
-        {
-          "name": "Fruity",
-          "image": "./data/images/cinta-pika-fruity.webp"
-        },
-        {
-          "name": "Fraise",
-          "image": "./data/images/cinta-pika-fraise.webp"
-        }
-      ],
-      "updatedAt": 1798574500005
-    },
-    {
-      "id": "tawtaw-mini-croissant",
-      "nom": "Taw Taw — Mini Croissant",
-      "marque": "Taw Taw",
-      "categorie": "Confiserie",
-      "format": "Crème Noisette",
-      "prix": 0,
-      "stock": 20,
-      "image": "./data/images/tawtaw-croissant-noisette.webp",
-      "variants": [],
-      "updatedAt": 1798574500004
-    },
-    {
-      "id": "chalupa-mais",
-      "nom": "Chalupa — Maíz Dulce",
-      "marque": "Chalupa",
-      "categorie": "Épicerie",
-      "format": "Boîte de conserve",
-      "prix": 0,
-      "stock": 20,
-      "image": "./data/images/chalupa-mais.webp",
-      "variants": [],
-      "updatedAt": 1798574500003
-    },
-    {
-      "id": "fatma-olives",
-      "nom": "Fatma — Olives Vertes Dénoyautées",
-      "marque": "Fatma",
-      "categorie": "Épicerie",
-      "format": "Bocal en verre",
-      "prix": 0,
-      "stock": 20,
-      "image": "./data/images/fatma-olives.webp",
-      "variants": [
-        {
-          "name": "Petit",
-          "image": "./data/images/fatma-olives.webp"
-        },
-        {
-          "name": "Grand",
-          "image": "./data/images/fatma-olives.webp"
-        }
-      ],
-      "updatedAt": 1798574500002
-    },
-    {
-      "id": "catplus-terrine",
-      "nom": "Cat+ Premium — Terrine à la Volaille",
-      "marque": "Cat+",
-      "categorie": "Animalerie",
-      "format": "Barquette 100 g",
-      "prix": 0,
-      "stock": 20,
-      "image": "./data/images/catplus-terrine-volaille.webp",
-      "variants": [],
-      "updatedAt": 1798574500001
+      "updatedAt": 1798649987000
     },
     {
       "id": "tete-rolls",
@@ -269,90 +294,539 @@
           "image": "./data/images/tete-rolls-chocolat.webp"
         }
       ],
-      "updatedAt": 1798574600006
+      "updatedAt": 1798649986000
+    },
+    {
+      "id": "kamara-tornado",
+      "nom": "HS Kamara Tornado — Swissroll Cacao",
+      "marque": "HS Kamara",
+      "categorie": "Confiserie",
+      "format": "Boîte présentoir",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/kamara-tornado-cafe.webp",
+      "variants": [
+        {
+          "name": "Café",
+          "image": "./data/images/kamara-tornado-cafe.webp"
+        },
+        {
+          "name": "Noisette",
+          "image": "./data/images/kamara-tornado-noisette.webp"
+        }
+      ],
+      "updatedAt": 1798649985000
+    },
+    {
+      "id": "kamara-express",
+      "nom": "HS Kamara Express — Cake Fourré",
+      "marque": "HS Kamara",
+      "categorie": "Confiserie",
+      "format": "Boîte 24 Packs",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/kamara-express-orange.webp",
+      "variants": [
+        {
+          "name": "Orange",
+          "image": "./data/images/kamara-express-orange.webp"
+        },
+        {
+          "name": "Fraise",
+          "image": "./data/images/kamara-express-fraise.webp"
+        }
+      ],
+      "updatedAt": 1798649984000
+    },
+    {
+      "id": "kamara-date-bar",
+      "nom": "HS Kamara — Date Bar (Biscuit aux Dattes)",
+      "marque": "HS Kamara",
+      "categorie": "Confiserie",
+      "format": "Carton présentoir",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/kamara-date-bar.webp",
+      "variants": [],
+      "updatedAt": 1798649983000
+    },
+    {
+      "id": "valencia-rolls",
+      "nom": "Valencia — Gâteau Roulé",
+      "marque": "Valencia",
+      "categorie": "Confiserie",
+      "format": "Boîte 24 Pièces",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/valencia-vanille.webp",
+      "variants": [
+        {
+          "name": "Vanille",
+          "image": "./data/images/valencia-vanille.webp"
+        },
+        {
+          "name": "Fraise",
+          "image": "./data/images/valencia-fraise.webp"
+        }
+      ],
+      "updatedAt": 1798649982000
+    },
+    {
+      "id": "larch-melt",
+      "nom": "LARCH Melt — Cocoa Cake",
+      "marque": "LARCH",
+      "categorie": "Confiserie",
+      "format": "Boîte 24 Packs",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/larch-melt.webp",
+      "variants": [],
+      "updatedAt": 1798649981000
+    },
+    {
+      "id": "larch-croissant",
+      "nom": "LARCH — Premium Croissant",
+      "marque": "LARCH",
+      "categorie": "Confiserie",
+      "format": "Sachet individuel",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/larch-croissant-chocolat.webp",
+      "variants": [
+        {
+          "name": "Chocolat-Noisette",
+          "image": "./data/images/larch-croissant-chocolat.webp"
+        },
+        {
+          "name": "Fraise",
+          "image": "./data/images/larch-croissant-fraise.webp"
+        }
+      ],
+      "updatedAt": 1798649980000
+    },
+    {
+      "id": "tawtaw-mini-croissant",
+      "nom": "Taw Taw — Mini Croissant",
+      "marque": "Taw Taw",
+      "categorie": "Confiserie",
+      "format": "Crème Noisette",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/tawtaw-croissant-noisette.webp",
+      "variants": [],
+      "updatedAt": 1798649979000
+    },
+    {
+      "id": "tawtaw-bites",
+      "nom": "Taw Taw Bites — Biscuits Fourrés",
+      "marque": "Taw Taw",
+      "categorie": "Confiserie",
+      "format": "Extra Chocolat",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/tawtaw-bites-chocolat.webp",
+      "variants": [],
+      "updatedAt": 1798649978000
+    },
+    {
+      "id": "happy-cake-butterfly",
+      "nom": "Happy Cake — Butter Fly",
+      "marque": "Happy Cake",
+      "categorie": "Confiserie",
+      "format": "Sachet 55 g",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/happy-cake-butterfly.webp",
+      "variants": [],
+      "updatedAt": 1798649977000
+    },
+    {
+      "id": "multi-stars",
+      "nom": "Multi Stars — Barre Cacao Croustillante",
+      "marque": "Multi Stars",
+      "categorie": "Confiserie",
+      "format": "Boîte présentoir",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/multi-stars.webp",
+      "variants": [],
+      "updatedAt": 1798649976000
+    },
+    {
+      "id": "titex-wafer",
+      "nom": "Titex — Wafer Rolls",
+      "marque": "Titex",
+      "categorie": "Confiserie",
+      "format": "Barre 30 g",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/titex-wafer-30g.webp",
+      "variants": [],
+      "updatedAt": 1798649975000
+    },
+    {
+      "id": "macao-lingot-noir",
+      "nom": "MACAO — Lingot NOIR",
+      "marque": "Macao",
+      "categorie": "Confiserie",
+      "format": "Sucre chocolaté",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/macao-lingot-noir.webp",
+      "variants": [],
+      "updatedAt": 1798649974000
+    },
+    {
+      "id": "macao-cinta-pika",
+      "nom": "Macao CINTA Pika — Réglisse",
+      "marque": "Macao",
+      "categorie": "Confiserie",
+      "format": "Boîte 200 pcs (1600 g)",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/cinta-pika-cocktail.webp",
+      "variants": [
+        {
+          "name": "Fruity Cocktail",
+          "image": "./data/images/cinta-pika-cocktail.webp"
+        },
+        {
+          "name": "Fruity",
+          "image": "./data/images/cinta-pika-fruity.webp"
+        },
+        {
+          "name": "Fraise",
+          "image": "./data/images/cinta-pika-fraise.webp"
+        }
+      ],
+      "updatedAt": 1798649973000
+    },
+    {
+      "id": "dolcebon-praline",
+      "nom": "Dolcebón — Premium Praline",
+      "marque": "Dolcebón",
+      "categorie": "Confiserie",
+      "format": "Pot (7 parfums)",
+      "prix": 0,
+      "stock": 20,
+      "showGroupPhotoFirst": true,
+      "image": "./data/images/dolcebon-gamme.webp",
+      "variants": [
+        {
+          "name": "Fraise",
+          "image": "./data/images/dolcebon-fraise.webp"
+        },
+        {
+          "name": "Lait",
+          "image": "./data/images/dolcebon-lait.webp"
+        },
+        {
+          "name": "Noisette",
+          "image": "./data/images/dolcebon-noisette.webp"
+        },
+        {
+          "name": "Coco",
+          "image": "./data/images/dolcebon-coco.webp"
+        },
+        {
+          "name": "Pistache",
+          "image": "./data/images/dolcebon-pistache.webp"
+        },
+        {
+          "name": "Café",
+          "image": "./data/images/dolcebon-cafe.webp"
+        },
+        {
+          "name": "Cacahuète",
+          "image": "./data/images/dolcebon-cacahuete.webp"
+        }
+      ],
+      "updatedAt": 1798649972000
+    },
+    {
+      "id": "edooz-diy-chocolate",
+      "nom": "EDOOZ — DIY Chocolate Milk Cookies",
+      "marque": "EDOOZ",
+      "categorie": "Confiserie",
+      "format": "Pot individuel",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/edooz-diy-chocolate.webp",
+      "variants": [],
+      "updatedAt": 1798649971000
+    },
+    {
+      "id": "emsa-happy-pop",
+      "nom": "Emsa Happy Pop — Sucettes Cerise",
+      "marque": "Emsa",
+      "categorie": "Confiserie",
+      "format": "Pot 100 Pièces (1500 g)",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/emsa-happy-pop-cerise.webp",
+      "variants": [],
+      "updatedAt": 1798649970000
+    },
+    {
+      "id": "fruity-pop-gum",
+      "nom": "Fruity Pop & Gum XXL — Sucettes",
+      "marque": "Fruity Pop",
+      "categorie": "Confiserie",
+      "format": "Pot 80 Pièces (6 saveurs)",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/fruity-pop-gum-80.webp",
+      "variants": [],
+      "updatedAt": 1798649969000
+    },
+    {
+      "id": "taxi-gum-sucettes",
+      "nom": "Taxi Gum — Sucettes Présentoir",
+      "marque": "Taxi Gum",
+      "categorie": "Confiserie",
+      "format": "Tube présentoir",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/taxi-gum-sucettes.webp",
+      "variants": [],
+      "updatedAt": 1798649968000
+    },
+    {
+      "id": "yamy-rocket",
+      "nom": "Yamy Rocket — Bonbons Fruits",
+      "marque": "Yamy",
+      "categorie": "Confiserie",
+      "format": "Sachet 165 Pièces",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/yamy-rocket-165.webp",
+      "variants": [],
+      "updatedAt": 1798649967000
+    },
+    {
+      "id": "toffeka-fruits",
+      "nom": "Toffeka — Bonbons Tendres aux Fruits",
+      "marque": "Toffeka",
+      "categorie": "Confiserie",
+      "format": "Grand sachet",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/toffeka-fruits.webp",
+      "variants": [],
+      "updatedAt": 1798649966000
     },
     {
       "id": "ciglo-cacahuetes",
       "nom": "CIGLO XII — Cacahuètes Grillées",
       "marque": "CIGLO XII",
       "categorie": "Confiserie",
-      "format": "3 DH",
+      "format": "Fromage & Oignon",
       "prix": 3,
       "stock": 20,
       "image": "./data/images/ciglo-cacahuetes.webp",
-      "variants": [
-        {
-          "name": "Fromage & Oignon",
-          "image": "./data/images/ciglo-cacahuetes.webp"
-        }
-      ],
-      "updatedAt": 1798574600005
+      "variants": [],
+      "updatedAt": 1798649965000
     },
     {
-      "id": "delicia-confiture",
-      "nom": "Délicia — Confiture 100 % Naturelle",
-      "marque": "Délicia",
-      "categorie": "Épicerie",
-      "format": "Bocal en verre",
+      "id": "ain-soltane",
+      "nom": "Aïn Soltane — Eau Minérale",
+      "marque": "Aïn Soltane",
+      "categorie": "Boissons",
+      "format": "Plate ou Gazeuse",
       "prix": 0,
       "stock": 20,
-      "image": "./data/images/delicia-confiture-abricot.webp",
+      "image": "./data/images/ain-soltane-5l.webp",
       "variants": [
         {
-          "name": "Abricot",
-          "image": "./data/images/delicia-confiture-abricot.webp"
+          "name": "Plate 2×5 L",
+          "image": "./data/images/ain-soltane-5l.webp"
         },
         {
-          "name": "Fraise",
-          "image": "./data/images/delicia-confiture-fraise.webp"
+          "name": "Gazeuse 33 cl",
+          "image": "./data/images/ain-soltane-gazeuse-33cl.webp"
         }
       ],
-      "updatedAt": 1798574600004
+      "updatedAt": 1798649964000
     },
     {
-      "id": "delfi-maquereau",
-      "nom": "Delfi — Filets de Maquereau",
-      "marque": "Delfi",
-      "categorie": "Épicerie",
-      "format": "Omega 3",
+      "id": "kiko-soda",
+      "nom": "Kiko — Soda",
+      "marque": "Kiko",
+      "categorie": "Boissons",
+      "format": "Bouteille (5 saveurs)",
       "prix": 0,
       "stock": 20,
-      "image": "./data/images/delfi-huile.webp",
+      "showGroupPhotoFirst": true,
+      "image": "./data/images/kiko-soda-gamme.webp",
       "variants": [
         {
-          "name": "Huile végétale",
-          "image": "./data/images/delfi-huile.webp"
+          "name": "Cola",
+          "image": "./data/images/kiko-cola.webp"
         },
         {
-          "name": "Sauce tomate",
-          "image": "./data/images/delfi-tomate.webp"
+          "name": "Citron",
+          "image": "./data/images/kiko-citron.webp"
+        },
+        {
+          "name": "Orange",
+          "image": "./data/images/kiko-orange.webp"
+        },
+        {
+          "name": "Pomme Verte",
+          "image": "./data/images/kiko-pomme-verte.webp"
+        },
+        {
+          "name": "Citron Vert",
+          "image": "./data/images/kiko-citron-vert.webp"
         }
       ],
-      "updatedAt": 1798574600003
+      "updatedAt": 1798649963000
     },
     {
-      "id": "delmonaco-maquereau",
-      "nom": "DELMONACO — Morceaux de Maquereau",
-      "marque": "DELMONACO",
-      "categorie": "Épicerie",
-      "format": "Sauce tomate & piment • Omega 3",
+      "id": "solymar-jus",
+      "nom": "Solymar — Boisson aux Fruits",
+      "marque": "Solymar",
+      "categorie": "Boissons",
+      "format": "Bouteille en verre",
       "prix": 0,
       "stock": 20,
-      "image": "./data/images/delmonaco-maquereau.webp",
-      "variants": [],
-      "updatedAt": 1798574600002
+      "image": "./data/images/solymar-mangue-1l.webp",
+      "variants": [
+        {
+          "name": "Mangue 1 L",
+          "image": "./data/images/solymar-mangue-1l.webp"
+        },
+        {
+          "name": "Pêche 350 ml",
+          "image": "./data/images/solymar-peche-350ml.webp"
+        }
+      ],
+      "updatedAt": 1798649962000
     },
     {
-      "id": "almohajir-maquereau",
-      "nom": "Almohajir — Filets de Maquereau",
-      "marque": "Almohajir",
-      "categorie": "Épicerie",
-      "format": "Huile végétale • Omega 3",
+      "id": "mimo-mojito",
+      "nom": "MIMO — Mojito 5% Juice",
+      "marque": "MIMO",
+      "categorie": "Boissons",
+      "format": "Plateau canettes",
       "prix": 0,
       "stock": 20,
-      "image": "./data/images/almohajir-maquereau.webp",
+      "image": "./data/images/mimo-mojito.webp",
       "variants": [],
-      "updatedAt": 1798574600001
+      "updatedAt": 1798649961000
+    },
+    {
+      "id": "mira-sacs-poubelle",
+      "nom": "MIRA — Sacs Poubelle",
+      "marque": "MIRA",
+      "categorie": "Hygiène & Maison",
+      "format": "Rouleau",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/mira-sacs-50l.webp",
+      "variants": [
+        {
+          "name": "50 L (20 sacs)",
+          "image": "./data/images/mira-sacs-50l.webp"
+        },
+        {
+          "name": "130 L (10 sacs)",
+          "image": "./data/images/mira-sacs-130l.webp"
+        }
+      ],
+      "updatedAt": 1798649960000
+    },
+    {
+      "id": "milena-kitchen-paper",
+      "nom": "Milena Paper — Essuie-Tout Limon",
+      "marque": "Milena Paper",
+      "categorie": "Hygiène & Maison",
+      "format": "Pack de 2 rouleaux",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/milena-kitchen-paper-limon.webp",
+      "variants": [],
+      "updatedAt": 1798649959000
+    },
+    {
+      "id": "catplus-terrine",
+      "nom": "Cat+ Premium — Terrine Chat",
+      "marque": "Cat+",
+      "categorie": "Animalerie",
+      "format": "Barquette 100 g",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/catplus-terrine-volaille.webp",
+      "variants": [
+        {
+          "name": "Volaille 100 g",
+          "image": "./data/images/catplus-terrine-volaille.webp"
+        },
+        {
+          "name": "Poisson 100 g",
+          "image": "./data/images/catplus-terrine-poisson.webp"
+        }
+      ],
+      "updatedAt": 1798649958000
+    },
+    {
+      "id": "bnin-chat",
+      "nom": "BNIN — Bouchées en Sauce Chat",
+      "marque": "BNIN",
+      "categorie": "Animalerie",
+      "format": "Boîte 415 g",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/bnin-poulet-415g.webp",
+      "variants": [
+        {
+          "name": "Poulet 415 g",
+          "image": "./data/images/bnin-poulet-415g.webp"
+        },
+        {
+          "name": "Thon 415 g",
+          "image": "./data/images/bnin-thon-415g.webp"
+        },
+        {
+          "name": "Bœuf 415 g",
+          "image": "./data/images/bnin-boeuf-415g.webp"
+        }
+      ],
+      "updatedAt": 1798649957000
+    },
+    {
+      "id": "files-pate-chat",
+      "nom": "Files — Pâté au Poulet Chat",
+      "marque": "Files",
+      "categorie": "Animalerie",
+      "format": "Barquette 100 g",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/files-pate-poulet-100g.webp",
+      "variants": [],
+      "updatedAt": 1798649956000
+    },
+    {
+      "id": "reno-dog-poultry",
+      "nom": "Reno — Pâtée Chien Volaille",
+      "marque": "Reno",
+      "categorie": "Animalerie",
+      "format": "Boîte",
+      "prix": 0,
+      "stock": 20,
+      "showGroupPhotoFirst": true,
+      "image": "./data/images/reno-dog-poultry.webp",
+      "variants": [
+        {
+          "name": "415 g",
+          "image": "./data/images/reno-dog-poultry.webp"
+        },
+        {
+          "name": "1240 g",
+          "image": "./data/images/reno-dog-poultry.webp"
+        }
+      ],
+      "updatedAt": 1798649955000
     }
   ]
 }
