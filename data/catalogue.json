@@ -1,6 +1,7 @@
 {
   "shopName": "Catalogue Dépôt",
   "whatsapp": "",
+  "promos": [],
   "products": [
     {
       "id": "tete-cake",
@@ -244,7 +245,114 @@
       "image": "./data/images/catplus-terrine-volaille.webp",
       "variants": [],
       "updatedAt": 1798574500001
+    },
+    {
+      "id": "tete-rolls",
+      "nom": "TETE Rolls — Gâteau Roulé",
+      "marque": "TETE",
+      "categorie": "Confiserie",
+      "format": "Sachet individuel",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/tete-rolls-chocolat.webp",
+      "variants": [
+        {
+          "name": "Chocolat-Vanille",
+          "image": "./data/images/tete-rolls-chocolat.webp"
+        },
+        {
+          "name": "Mix",
+          "image": "./data/images/tete-rolls-chocolat.webp"
+        },
+        {
+          "name": "Fraise",
+          "image": "./data/images/tete-rolls-chocolat.webp"
+        }
+      ],
+      "updatedAt": 1798574600006
+    },
+    {
+      "id": "ciglo-cacahuetes",
+      "nom": "CIGLO XII — Cacahuètes Grillées",
+      "marque": "CIGLO XII",
+      "categorie": "Confiserie",
+      "format": "3 DH",
+      "prix": 3,
+      "stock": 20,
+      "image": "./data/images/ciglo-cacahuetes.webp",
+      "variants": [
+        {
+          "name": "Fromage & Oignon",
+          "image": "./data/images/ciglo-cacahuetes.webp"
+        }
+      ],
+      "updatedAt": 1798574600005
+    },
+    {
+      "id": "delicia-confiture",
+      "nom": "Délicia — Confiture 100 % Naturelle",
+      "marque": "Délicia",
+      "categorie": "Épicerie",
+      "format": "Bocal en verre",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/delicia-confiture-abricot.webp",
+      "variants": [
+        {
+          "name": "Abricot",
+          "image": "./data/images/delicia-confiture-abricot.webp"
+        },
+        {
+          "name": "Fraise",
+          "image": "./data/images/delicia-confiture-fraise.webp"
+        }
+      ],
+      "updatedAt": 1798574600004
+    },
+    {
+      "id": "delfi-maquereau",
+      "nom": "Delfi — Filets de Maquereau",
+      "marque": "Delfi",
+      "categorie": "Épicerie",
+      "format": "Omega 3",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/delfi-huile.webp",
+      "variants": [
+        {
+          "name": "Huile végétale",
+          "image": "./data/images/delfi-huile.webp"
+        },
+        {
+          "name": "Sauce tomate",
+          "image": "./data/images/delfi-tomate.webp"
+        }
+      ],
+      "updatedAt": 1798574600003
+    },
+    {
+      "id": "delmonaco-maquereau",
+      "nom": "DELMONACO — Morceaux de Maquereau",
+      "marque": "DELMONACO",
+      "categorie": "Épicerie",
+      "format": "Sauce tomate & piment • Omega 3",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/delmonaco-maquereau.webp",
+      "variants": [],
+      "updatedAt": 1798574600002
+    },
+    {
+      "id": "almohajir-maquereau",
+      "nom": "Almohajir — Filets de Maquereau",
+      "marque": "Almohajir",
+      "categorie": "Épicerie",
+      "format": "Huile végétale • Omega 3",
+      "prix": 0,
+      "stock": 20,
+      "image": "./data/images/almohajir-maquereau.webp",
+      "variants": [],
+      "updatedAt": 1798574600001
     }
-  ],
-  "promos": []
+  ]
 }

@@ -262,6 +262,9 @@
         <button id="btn-apply-promo" class="btn btn-sec" style="white-space:nowrap;">Appliquer</button>
       </div>
       <p id="promo-msg" class="small-note"></p>
+      <label style="margin-top:6px;">Nom du vendeur (obligatoire avant envoi)
+        <input type="text" id="seller-name-input" placeholder="Ex: Youssef / Dépôt Est" autocomplete="name" />
+      </label>
       <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; flex-direction:column; gap:4px;">
         <div style="display:flex; justify-content:space-between;">
           <span>Sous-total</span><strong id="cart-subtotal">0 DH</strong>
@@ -1408,8 +1411,20 @@
         : (hasUnpriced ? "Sur demande" : "0.00 DH");
     }
 
+    const STORAGE_SELLER_KEY = "catalogue_seller_name_v1";
+    if ($("seller-name-input")) {
+      $("seller-name-input").value = localStorage.getItem(STORAGE_SELLER_KEY) || "";
+    }
+
     $("btn-whatsapp").onclick = () => {
       if (!cart.length) return;
+      const sellerName = ($("seller-name-input")?.value || "").trim();
+      if (!sellerName) {
+        showToast("Entre le nom du vendeur avant d'envoyer sur WhatsApp.");
+        $("seller-name-input")?.focus();
+        return;
+      }
+      localStorage.setItem(STORAGE_SELLER_KEY, sellerName);
       let subtotal = 0;
       let hasUnpriced = false;
       const lignes = cart.map((i) => {
@@ -1440,6 +1455,7 @@
 
       const msg = [
         `Bonjour, voici ma commande (${catalogue.shopName}) :`,
+        `Vendeur : ${sellerName}`,
         "",
         ...lignes,
         "",
@@ -1455,7 +1471,7 @@
     };
 
     // ================= 10. PWA & AUTO-NETTOYAGE CACHE =================
-    const APP_VERSION = "2026-12-29-v6";
+    const APP_VERSION = "2026-12-29-v7";
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").then((r) => r.update()).catch(() => {});
     }
