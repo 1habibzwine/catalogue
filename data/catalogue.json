@@ -1,7 +1,6 @@
 {
   "shopName": "Catalogue Dépôt",
   "whatsapp": "",
-  "promos": [],
   "products": [
     {
       "id": "delicia-tomate",
@@ -92,8 +91,7 @@
       "categorie": "Épicerie",
       "format": "Seau",
       "prix": 0,
-      "stock": 20,
-      "showGroupPhotoFirst": true,
+      "stock": 0,
       "image": "./data/images/andalucia-1kg-2kg.webp",
       "variants": [
         {
@@ -109,7 +107,7 @@
           "image": "./data/images/andalucia-2kg.webp"
         }
       ],
-      "updatedAt": 1798649997000
+      "updatedAt": 1798886131240
     },
     {
       "id": "fatma-olives",
@@ -828,5 +826,6 @@
       ],
       "updatedAt": 1798649955000
     }
-  ]
+  ],
+  "promos": []
 }
