@@ -1,6 +1,6 @@
 {
   "shopName": "Catalogue Dépôt",
-  "hideOutOfStock": false,
+  "hideOutOfStock": true,
   "products": [
     {
       "id": "delicia-tomate",
