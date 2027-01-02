@@ -437,7 +437,8 @@
       "stock": 20,
       "image": "./data/images/happy-cake-butterfly.webp",
       "variants": [],
-      "updatedAt": 1798649977000
+      "updatedAt": 1798886476249,
+      "hidden": true
     },
     {
       "id": "multi-stars",
