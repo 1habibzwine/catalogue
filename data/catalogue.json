@@ -1,7 +1,6 @@
 {
   "shopName": "Catalogue Dépôt",
-  "whatsapp": "",
-  "promos": [],
+  "hideOutOfStock": true,
   "products": [
     {
       "id": "delicia-tomate",
@@ -499,7 +498,8 @@
           "image": "./data/images/cinta-pika-fraise.webp"
         }
       ],
-      "updatedAt": 1798649973000
+      "updatedAt": 1798886462741,
+      "hidden": true
     },
     {
       "id": "dolcebon-praline",
@@ -829,5 +829,5 @@
       "updatedAt": 1798649955000
     }
   ],
-  "hideOutOfStock": true
+  "promos": []
 }
