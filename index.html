@@ -98,6 +98,9 @@
       padding: 3px 8px; border-radius: 999px; background: #dcfce7; color: #166534;
     }
     .stock-badge.out { background: #fee2e2; color: #991b1b; }
+    .stock-badge.hidden-badge { background: #334155; color: #fff; }
+    .card.is-hidden-public { opacity: 0.58; border: 1.5px dashed #94a3b8; }
+    .admin-bar button.active-toggle { background: #15803d; border-color: #16a34a; }
     .variant-badge {
       position: absolute; bottom: 8px; right: 8px; font-size: 11px; font-weight: 700;
       padding: 3px 8px; border-radius: 999px; background: rgba(15,23,42,0.85); color: #fff;
@@ -214,6 +217,7 @@
     <div class="admin-bar-actions">
       <button id="btn-batch-ai" class="primary">+ Import IA (lot)</button>
       <button id="btn-add-manual">+ Produit</button>
+      <button id="btn-toggle-hide-oos" class="active-toggle">Ruptures masquées : OUI</button>
       <button id="btn-promos">Codes promo</button>
       <button id="btn-settings">Paramètres & Clé API</button>
       <button id="btn-logout" class="danger">Déconnexion</button>
@@ -249,10 +253,10 @@
   <button id="cart-fab">🛒 Panier (<span id="cart-count">0</span>)</button>
   <div id="toast"></div>
 
-  <!-- MODALE PANIER & WHATSAPP -->
+  <!-- MODALE PANIER -->
   <dialog id="cart-modal">
     <div class="modal-head">
-      <h3>Votre commande</h3>
+      <h3>Votre panier</h3>
       <button class="btn btn-sec" onclick="this.closest('dialog').close()">✕</button>
     </div>
     <div class="modal-body">
@@ -262,24 +266,21 @@
         <button id="btn-apply-promo" class="btn btn-sec" style="white-space:nowrap;">Appliquer</button>
       </div>
       <p id="promo-msg" class="small-note"></p>
-      <label style="margin-top:6px;">Nom du vendeur (obligatoire avant envoi)
-        <input type="text" id="seller-name-input" placeholder="Ex: Youssef / Dépôt Est" autocomplete="name" />
-      </label>
       <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; flex-direction:column; gap:4px;">
-        <div style="display:flex; justify-content:space-between;">
-          <span>Sous-total</span><strong id="cart-subtotal">0 DH</strong>
+        <div id="cart-subtotal-row" style="display:none; justify-content:space-between;">
+          <span>Sous-total</span><strong id="cart-subtotal">0.00 DH</strong>
         </div>
         <div id="cart-discount-row" style="display:none; justify-content:space-between; color:var(--accent);">
-          <span>Remise</span><strong id="cart-discount">-0 DH</strong>
+          <span>Remise</span><strong id="cart-discount">-0.00 DH</strong>
         </div>
         <div style="display:flex; justify-content:space-between; font-size:18px;">
-          <span>Total estimé</span><strong id="cart-total">0 DH</strong>
+          <span>Total</span><strong id="cart-total">0.00 DH</strong>
         </div>
       </div>
     </div>
     <div class="modal-foot">
       <button id="btn-clear-cart" class="btn btn-sec">Vider</button>
-      <button id="btn-whatsapp" class="btn btn-wa">Envoyer sur WhatsApp</button>
+      <button type="button" class="btn btn-blue" onclick="this.closest('dialog').close()">Fermer</button>
     </div>
   </dialog>
 
@@ -328,9 +329,6 @@
       <div class="modal-body">
         <label>Nom de la boutique (affiché aux clients)
           <input type="text" id="set-shop-name" required />
-        </label>
-        <label>Numéro WhatsApp commandes (ex: 212612345678, sans +)
-          <input type="text" id="set-whatsapp" placeholder="212600000000" />
         </label>
         <hr style="border:none; border-top:1px solid var(--border); margin:4px 0;" />
         <label>
@@ -413,6 +411,10 @@
         </div>
         <label>Stock disponible
           <input type="number" id="prod-stock" value="20" min="0" />
+        </label>
+        <label style="flex-direction:row; align-items:center; gap:8px; cursor:pointer; user-select:none;">
+          <input type="checkbox" id="prod-hidden" style="width:auto;" />
+          <span>Masquer ce produit du catalogue public</span>
         </label>
 
         <!-- Gestion des saveurs / variantes -->
@@ -497,7 +499,7 @@
     let ownerSession = JSON.parse(localStorage.getItem(STORAGE_OWNER_KEY) || "null");
     let catalogue = {
       shopName: "Catalogue Dépôt",
-      whatsapp: "",
+      hideOutOfStock: true,
       products: [],
       promos: []
     };
@@ -633,7 +635,7 @@
         if (data) {
           catalogue = {
             shopName: data.shopName || "Catalogue Dépôt",
-            whatsapp: data.whatsapp || "",
+            hideOutOfStock: data.hideOutOfStock !== false,
             products: Array.isArray(data.products) ? data.products : [],
             promos: Array.isArray(data.promos) ? data.promos : []
           };
@@ -643,6 +645,7 @@
       }
       $("shop-title").textContent = catalogue.shopName;
       document.title = catalogue.shopName;
+      updateHideOosButton();
       renderProducts();
     }
 
@@ -663,12 +666,44 @@
     };
 
     // ================= 4. SESSION PROPRIÉTAIRE =================
+    function updateHideOosButton() {
+      const btn = $("btn-toggle-hide-oos");
+      if (!btn) return;
+      const on = catalogue.hideOutOfStock !== false;
+      btn.textContent = on ? "Ruptures masquées : OUI" : "Ruptures masquées : NON";
+      btn.classList.toggle("active-toggle", on);
+    }
+
+    $("btn-toggle-hide-oos").onclick = async () => {
+      if (!ownerSession) return;
+      const btn = $("btn-toggle-hide-oos");
+      btn.disabled = true;
+      const prev = catalogue.hideOutOfStock !== false;
+      catalogue.hideOutOfStock = !prev;
+      updateHideOosButton();
+      renderProducts();
+      try {
+        await saveCatalogueToGitHub([], `Masquage auto ruptures: ${catalogue.hideOutOfStock ? "ON" : "OFF"}`);
+        showToast(catalogue.hideOutOfStock
+          ? "Les produits en rupture sont masqués aux clients."
+          : "Les produits en rupture restent visibles aux clients.");
+      } catch (err) {
+        catalogue.hideOutOfStock = prev;
+        updateHideOosButton();
+        renderProducts();
+        alert("Erreur : " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
     function applyOwnerUI() {
       if (ownerSession && ownerSession.githubToken) {
         document.body.classList.add("is-admin");
       } else {
         document.body.classList.remove("is-admin");
       }
+      updateHideOosButton();
       renderProducts();
     }
 
@@ -720,7 +755,6 @@
 
     $("btn-settings").onclick = () => {
       $("set-shop-name").value = catalogue.shopName || "Catalogue Dépôt";
-      $("set-whatsapp").value = catalogue.whatsapp || "";
       $("set-gemini-key").value = ownerSession.geminiApiKey || "";
       $("set-text-model").value = ownerSession.textModel || "gemini-2.5-flash";
       $("set-image-model").value = ownerSession.imageModel || "gemini-2.5-flash-image";
@@ -743,10 +777,8 @@
         localStorage.setItem(STORAGE_OWNER_KEY, JSON.stringify(ownerSession));
 
         const newShop = $("set-shop-name").value.trim() || "Catalogue Dépôt";
-        const newWa = $("set-whatsapp").value.replace(/\D/g, "");
-        if (newShop !== catalogue.shopName || newWa !== catalogue.whatsapp) {
+        if (newShop !== catalogue.shopName) {
           catalogue.shopName = newShop;
-          catalogue.whatsapp = newWa;
           await saveCatalogueToGitHub([], "Mise a jour parametres boutique");
           $("shop-title").textContent = catalogue.shopName;
           document.title = catalogue.shopName;
@@ -783,29 +815,43 @@
       return { idx, variant: variants[idx] };
     }
 
+    function isHiddenFromPublic(p) {
+      return Boolean(p.hidden) || (catalogue.hideOutOfStock !== false && Number(p.stock) <= 0);
+    }
+
     function renderProducts() {
+      const isAdmin = Boolean(ownerSession && ownerSession.githubToken);
       const filtered = catalogue.products.filter((p) => {
+        if (!isAdmin && isHiddenFromPublic(p)) return false;
         const matchCat = activeCategory === "Tout" || p.categorie === activeCategory;
         const varNames = (p.variants || []).map((v) => v.name).join(" ");
         const text = `${p.nom || ""} ${p.marque || ""} ${p.format || ""} ${varNames}`.toLowerCase();
         return matchCat && (!searchTerm || text.includes(searchTerm));
       });
 
-      $("product-count").textContent = `${filtered.length} produit(s)`;
+      const hiddenCount = isAdmin ? catalogue.products.filter((p) => isHiddenFromPublic(p)).length : 0;
+      $("product-count").textContent = hiddenCount > 0
+        ? `${filtered.length} produit(s) (${hiddenCount} masqué${hiddenCount > 1 ? "s" : ""})`
+        : `${filtered.length} produit(s)`;
       $("empty-state").style.display = filtered.length ? "none" : "block";
 
       $("product-grid").innerHTML = filtered.map((p) => {
         const activeVar = getActiveVariant(p);
         const imgPath = activeVar?.variant?.image || p.image;
         const src = resolveImageSrc(imgPath);
-        const priceVal = Number(activeVar?.variant?.prix ?? p.prix ?? 0);
         const hasVariants = Array.isArray(p.variants) && p.variants.length > 0;
+        const isOos = Number(p.stock) <= 0;
+        const hiddenPublic = isHiddenFromPublic(p);
+        const badgeClass = hiddenPublic ? "hidden-badge" : (isOos ? "out" : "");
+        const badgeText = hiddenPublic
+          ? (isOos ? "Rupture • Masqué" : "Masqué")
+          : (isOos ? "Rupture" : "En stock");
 
         return `
-        <article class="card" data-card-id="${esc(p.id)}">
+        <article class="card ${isAdmin && hiddenPublic ? "is-hidden-public" : ""}" data-card-id="${esc(p.id)}">
           <div class="card-img-wrap">
-            <span class="stock-badge ${Number(p.stock) <= 0 ? "out" : ""}">
-              ${Number(p.stock) <= 0 ? "Rupture" : "En stock"}
+            <span class="stock-badge ${badgeClass}">
+              ${badgeText}
             </span>
             ${activeVar?.variant ? `<span class="variant-badge">${esc(activeVar.variant.name)}</span>` : ""}
             <img src="${esc(src)}" alt="${esc(p.nom)}" loading="lazy" onerror="handleImgFallback(this, '${esc(imgPath || "")}')" />
@@ -828,10 +874,11 @@
               </div>
             ` : ""}
             <!-- Prix masqué sur le catalogue -->
-            <button class="btn btn-add" data-add="${esc(p.id)}" ${Number(p.stock) <= 0 ? "disabled" : ""}>
+            <button class="btn btn-add" data-add="${esc(p.id)}" ${isOos ? "disabled" : ""}>
               Ajouter au panier
             </button>
             <div class="card-admin-actions admin-only">
+              <button class="${hiddenPublic ? "btn-wa" : "btn-sec"}" data-toggle-hide="${esc(p.id)}">${hiddenPublic ? "Afficher" : "Masquer"}</button>
               <button class="btn-sec" data-edit="${esc(p.id)}">Modifier</button>
               <button class="btn-danger" data-del="${esc(p.id)}">Suppr.</button>
             </div>
@@ -853,6 +900,7 @@
         };
       });
       $("product-grid").querySelectorAll("[data-add]").forEach((b) => (b.onclick = () => addToCart(b.dataset.add)));
+      $("product-grid").querySelectorAll("[data-toggle-hide]").forEach((b) => (b.onclick = () => toggleHideProduct(b.dataset.toggleHide, b)));
       $("product-grid").querySelectorAll("[data-edit]").forEach((b) => (b.onclick = () => openProductModal(b.dataset.edit)));
       $("product-grid").querySelectorAll("[data-del]").forEach((b) => (b.onclick = () => deleteProduct(b.dataset.del)));
     }
@@ -871,6 +919,7 @@
       $("prod-format").value = p?.format || "";
       $("prod-prix").value = p?.prix ?? 0;
       $("prod-stock").value = p?.stock ?? 20;
+      $("prod-hidden").checked = Boolean(p?.hidden);
       modalExistingImagePath = p?.image || "";
       modalImageBase64WebP = null;
       modalRawFile = null;
@@ -999,6 +1048,7 @@
           format: $("prod-format").value.trim(),
           prix: Number($("prod-prix").value || 0),
           stock: Number($("prod-stock").value || 0),
+          hidden: Boolean($("prod-hidden").checked),
           image: imgPath || (cleanVariants[0]?.image || ""),
           variants: cleanVariants,
           updatedAt: Date.now()
@@ -1019,6 +1069,37 @@
         btn.textContent = "Enregistrer sur le site";
       }
     };
+
+    async function toggleHideProduct(id, btnEl) {
+      if (!ownerSession) return;
+      const p = catalogue.products.find((x) => x.id === id);
+      if (!p) return;
+      const wasHidden = isHiddenFromPublic(p);
+      const prevHidden = Boolean(p.hidden);
+      const prevStock = p.stock;
+
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = "..."; }
+      if (wasHidden) {
+        p.hidden = false;
+        if (catalogue.hideOutOfStock !== false && Number(p.stock) <= 0) {
+          p.stock = 20;
+        }
+      } else {
+        p.hidden = true;
+      }
+      p.updatedAt = Date.now();
+
+      try {
+        await saveCatalogueToGitHub([], `${wasHidden ? "Afficher" : "Masquer"} produit: ${p.nom}`);
+        renderProducts();
+        showToast(wasHidden ? `Produit réaffiché : ${p.nom}` : `Produit masqué aux clients : ${p.nom}`);
+      } catch (err) {
+        p.hidden = prevHidden;
+        p.stock = prevStock;
+        renderProducts();
+        alert("Erreur : " + err.message);
+      }
+    }
 
     async function deleteProduct(id) {
       if (!ownerSession) return;
@@ -1323,7 +1404,7 @@
       showToast(`Code ${code} enregistré !`);
     };
 
-    // ================= 9. PANIER (AVEC SAVEURS) & WHATSAPP =================
+    // ================= 9. PANIER (TOTAL UNIQUEMENT) =================
     function saveCart() {
       localStorage.setItem(STORAGE_CART_KEY, JSON.stringify(cart));
       $("cart-count").textContent = cart.reduce((sum, i) => sum + i.qty, 0);
@@ -1414,74 +1495,18 @@
         discount = Math.min(subtotal, discount);
       }
 
-      $("cart-subtotal").textContent = subtotal > 0 ? `${subtotal.toFixed(2)} DH` : (hasUnpriced ? "Sur demande" : "0.00 DH");
+      $("cart-subtotal-row").style.display = discount > 0 ? "flex" : "none";
+      $("cart-subtotal").textContent = `${subtotal.toFixed(2)} DH`;
       $("cart-discount-row").style.display = discount > 0 ? "flex" : "none";
       $("cart-discount").textContent = `-${discount.toFixed(2)} DH`;
       const finalTotal = Math.max(0, subtotal - discount);
       $("cart-total").textContent = finalTotal > 0
-        ? `${finalTotal.toFixed(2)} DH${hasUnpriced ? " (+ articles sur demande)" : ""}`
-        : (hasUnpriced ? "Sur demande" : "0.00 DH");
+        ? `${finalTotal.toFixed(2)} DH`
+        : (cart.length && hasUnpriced ? "Prix à définir" : "0.00 DH");
     }
-
-    const STORAGE_SELLER_KEY = "catalogue_seller_name_v1";
-    if ($("seller-name-input")) {
-      $("seller-name-input").value = localStorage.getItem(STORAGE_SELLER_KEY) || "";
-    }
-
-    $("btn-whatsapp").onclick = () => {
-      if (!cart.length) return;
-      const sellerName = ($("seller-name-input")?.value || "").trim();
-      if (!sellerName) {
-        showToast("Entre le nom du vendeur avant d'envoyer sur WhatsApp.");
-        $("seller-name-input")?.focus();
-        return;
-      }
-      localStorage.setItem(STORAGE_SELLER_KEY, sellerName);
-      let subtotal = 0;
-      let hasUnpriced = false;
-      const lignes = cart.map((i) => {
-        const info = getCartItemInfo(i);
-        if (!info) return null;
-        const { p, prix } = info;
-        const label = `${p.nom}${i.variant ? " — " + i.variant : ""}${p.format ? " (" + p.format + ")" : ""}`;
-        if (prix > 0) {
-          subtotal += prix * i.qty;
-        } else {
-          hasUnpriced = true;
-        }
-        return `- ${i.qty}x ${label}`;
-      }).filter(Boolean);
-
-      let discount = 0;
-      if (appliedPromo && subtotal > 0) {
-        discount = appliedPromo.type === "percent" ? subtotal * (appliedPromo.value / 100) : appliedPromo.value;
-        discount = Math.min(subtotal, discount);
-      }
-
-      const finalTotal = Math.max(0, subtotal - discount);
-      const totalLine = finalTotal > 0
-        ? `Total estimé : ${finalTotal.toFixed(2)} DH${hasUnpriced ? " (+ articles sur demande)" : ""}`
-        : "Total : Merci de me confirmer les prix.";
-
-      const msg = [
-        `Bonjour, voici ma commande (${catalogue.shopName}) :`,
-        `Vendeur : ${sellerName}`,
-        "",
-        ...lignes,
-        "",
-        appliedPromo && discount > 0 ? `Code promo (${appliedPromo.code}) : -${discount.toFixed(2)} DH` : null,
-        totalLine
-      ].filter((x) => x !== null).join("\n");
-
-      const waNum = (catalogue.whatsapp || "").replace(/\D/g, "");
-      const url = waNum
-        ? `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`
-        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-      window.open(url, "_blank");
-    };
 
     // ================= 10. PWA & AUTO-NETTOYAGE CACHE =================
-    const APP_VERSION = "2026-12-30-v9";
+    const APP_VERSION = "2027-01-02-v11";
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").then((r) => r.update()).catch(() => {});
     }
